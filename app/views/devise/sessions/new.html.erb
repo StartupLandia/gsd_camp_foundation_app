@@ -1,0 +1,9 @@
+<div class="max-w-md mx-auto">
+  <h1 class="text-2xl font-bold mb-6">Sign in</h1>
+  <%= form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
+    <%= f.label :email, class: "block mb-1" %>
+    <%= f.email_field :email, autofocus: true, autocomplete: "email", required: true,
+          class: "w-full border rounded px-3 py-2 mb-4" %>
+    <%= f.submit "Email me a sign-in link", class: "w-full bg-black text-white rounded px-3 py-2 cursor-pointer" %>
+  <% end %>
+</div>

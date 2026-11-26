@@ -1,0 +1,9 @@
+{
+  "name": "GSD Camp Foundation App",
+  "dockerComposeFile": "../compose.yml",
+  "service": "app",
+  "workspaceFolder": "/app",
+  "remoteUser": "dev",
+  "forwardPorts": [3000],
+  "postCreateCommand": "bundle check || bundle install; bin/rails db:prepare"
+}

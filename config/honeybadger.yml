@@ -1,0 +1,10 @@
+# Errors + performance (Insights), server and browser. The key comes from the
+# environment and never lives in git. Without it, nothing is reported.
+api_key: <%= ENV["HONEYBADGER_API_KEY"] %>
+env: <%= Rails.env %>
+root: <%= Rails.root.to_s %>
+development_environments:
+  - test
+  - development
+insights:
+  enabled: true

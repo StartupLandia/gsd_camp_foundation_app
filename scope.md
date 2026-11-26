@@ -1,0 +1,69 @@
+# <App Name> — Scope
+
+> The authoritative spec: **what** we build. CLAUDE.md is **how**.
+> Write it down right the first time. Once you've told the system your dream build,
+> you won't have the time, energy or memory to tell it again.
+> The test: could an AI rebuild this app from this file + product-output-logs.md alone?
+
+---
+
+## Context & Motivation
+
+<!-- Why this exists. The problem, who has it, what it costs them today. -->
+
+## Personas
+
+<!-- Who uses it. One line each. -->
+- **Owner**:
+- **User**:
+
+## Domain Model at a Glance
+
+<!-- The nouns and how they relate. Plain English is fine:
+     - A User has many Projects. A Project has many Tasks. -->
+
+## Non-Goals (explicitly NOT building)
+
+<!-- As important as the goals. This is what keeps Claude from inventing scope. -->
+-
+
+## Build Layers
+
+> Order of delivery. Finish L1 before L2. `/next-todo` enforces this.
+
+- **L1**: the foundation that must be trustworthy before real data flows
+- **L2**: the features people use daily
+- **L3**: the nice-to-haves
+
+## Swarm Rules (for parallel agents)
+
+> Shared invariants every agent honors. When a rule and local convenience disagree, the rule wins.
+
+1. Build the foundation before fanning out.
+2. Every read of user-owned data goes through the signed-in user.
+
+---
+
+## Feature Area — Sign in `[L1]`
+
+- [x] As a user, I sign in by entering my email and clicking the link I'm sent `[P0]`
+- [x] As a user, I stay signed in for 90 days `[P0]`
+- [x] As a user, I can sign out `[P0]`
+
+## Feature Area — Observability `[L1]`
+
+- [x] As the owner, every signed-in page view is recorded as an Ahoy event, so I can see who comes back `[P0]`
+- [x] As the owner, server and browser errors reach Honeybadger with the user ID attached `[P0]`
+- [x] As the builder, Claude can read production errors through the Honeybadger MCP `[P0]`
+- [ ] As the owner, I write down the 2-3 questions analytics must answer (e.g. "do users return weekly?") `[P1]`
+
+## Feature Area — <Name> `[L1]`
+
+- [ ] As a <persona>, I can <do the thing> so that <outcome> `[P0]`
+
+---
+
+## Amendments
+
+<!-- Changed your mind? Don't rewrite history. Strike it through above and date it here:
+     - 2026-12-04: ~~single role~~ → two roles (owner, user). Found when... -->

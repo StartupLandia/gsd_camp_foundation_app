@@ -1,0 +1,45 @@
+# Dev only. Prod = Dockerfile on Railway.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 2s
+      retries: 30
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    image: gsd-camp-foundation-app-dev
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DB_HOST: db
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      BINDING: 0.0.0.0
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    volumes:
+      - .:/app
+      - bundle:/usr/local/bundle
+      - claude:/home/dev/.claude
+      - railway:/home/dev/.railway
+    stdin_open: true
+    tty: true
+    command: sleep infinity
+
+volumes:
+  pgdata:
+  bundle:
+  claude:
+  railway:

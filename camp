@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# GSD Camp Foundation App: the whole workflow, one command. Only requirement: Docker.
+#
+#   ./camp          start everything, open a shell inside (same as ./camp shell)
+#   ./camp claude   start everything, open Claude Code inside the container
+#   ./camp server   start everything, run the app (http://localhost:$APP_PORT)
+#   ./camp test     run the test suite
+#   ./camp reset    wipe and rebuild the database (keeps your code)
+#   ./camp down     stop everything
+set -euo pipefail
+cd "$(dirname "$0")"
+
+export APP_PORT="${APP_PORT:-$(grep -s '^APP_PORT=' .env | cut -d= -f2)}"
+export APP_PORT="${APP_PORT:-3000}"
+
+if ! docker info >/dev/null 2>&1; then
+  echo "Docker isn't running. Start Docker Desktop, then run ./camp again."
+  exit 1
+fi
+
+up() {
+  docker compose up -d --build --wait db >/dev/null
+  docker compose up -d --build app >/dev/null
+  # Fresh volumes (first run, or after `docker compose down -v`) need gems and a database.
+  if ! docker compose exec -T app bundle check >/dev/null 2>&1; then
+    echo "First run: installing gems..."
+    docker compose exec -T app bundle install --quiet
+  fi
+  if ! docker compose exec -T app bin/rails runner "ActiveRecord::Base.connection.execute(%q(select 1))" >/dev/null 2>&1; then
+    echo "First run: creating the database..."
+    docker compose exec -T app bin/rails db:prepare db:seed
+  fi
+}
+
+banner() {
+  cat <<MSG
+
+  GSD Camp Foundation App is running.
+
+    bin/dev           app at http://localhost:${APP_PORT}  (sign in: demo@example.com)
+                      magic links land in http://localhost:${APP_PORT}/letter_opener
+    claude            Claude Code. Start with /next-todo, end with /review-and-document
+    bin/rails test    the suite
+    railway login     deploy when you're ready (see README)
+
+MSG
+}
+
+case "${1:-shell}" in
+  shell)  up; banner; docker compose exec app bash ;;
+  claude) up; docker compose exec app claude --dangerously-skip-permissions ;;
+  server) up; echo "http://localhost:${APP_PORT}"; docker compose exec app bin/dev ;;
+  test)   up; docker compose exec -T app bin/rails test ;;
+  reset)  up; docker compose exec -T app bin/rails db:drop db:prepare db:seed ;;
+  down)   docker compose down ;;
+  *)      sed -n '2,10p' "$0"; exit 1 ;;
+esac

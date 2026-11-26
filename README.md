@@ -1,0 +1,96 @@
+# GSD Camp Foundation App
+
+John Davison's Rails + Claude Code workflow in one folder. If you have Docker, you have the whole thing:
+
+```
+git clone <this repo> my-app
+cd my-app
+./camp
+```
+
+The first run takes a few minutes (it builds the image and creates the database). After that it's seconds.
+
+Docker is the only thing you install. Ruby 4, Rails 8.1, Postgres 17, Claude Code, the Railway CLI and the GitHub CLI all live inside the container.
+
+## The commands
+
+| | |
+|---|---|
+| `./camp` | start everything and open a shell inside the container |
+| `./camp claude` | open Claude Code inside the container |
+| `./camp server` | run the app at http://localhost:3000 |
+| `./camp test` | run the test suite |
+| `./camp reset` | wipe and rebuild the database (your code is untouched) |
+| `./camp down` | stop everything |
+
+Is port 3000 already in use? Copy `.env.example` to `.env` and set `APP_PORT=3001`.
+
+Sign in as `demo@example.com`. In development the sign-in email lands in the local inbox at http://localhost:3000/letter_opener.
+
+## Why Claude runs in the container
+
+`./camp claude` runs Claude Code with permission prompts off. It can install, migrate and run anything it needs, and the only machine it can touch is this container. The first time, it asks you to log in: open the link it prints and paste back the code.
+
+## The workflow
+
+Two files hold the work. You write the intent; Claude writes what it did.
+
+- **`scope.md`**: what we intend to build. Write it down right the first time.
+- **`product-output-logs.md`**: what Claude actually built, plus a present-tense "How This App Works."
+
+Every session follows the same loop:
+
+```
+/next-todo            Claude reads scope.md, proposes the next batch, and STOPS
+                      you confirm or adjust
+build                 tests first (red), make them pass (green), clean up (refactor)
+/review-and-document  Claude stages, ticks scope.md, updates the logs, runs the suite,
+                      proposes a commit message only if everything is green
+git commit            you commit, not Claude
+```
+
+The other files:
+
+- `CLAUDE.md`: **how** to build. Rails conventions, testing rules, and the "Avoid Until I Ask" list. Fill in Project Context and make that list yours.
+- `needed-tests-log.md`: tests you still owe.
+- `time-log.md`: real hours per session. No estimates.
+- `work-journal.md`: how you worked, especially the moments you steered Claude off a mistake (created by `/session-digest`).
+
+The test of whether you're documenting enough: **could an AI rebuild your last 6 months from `scope.md` and `product-output-logs.md` alone?**
+
+## Mail
+
+- **Development:** with no Mailgun key, mail goes to the local inbox at `/letter_opener`. Put `MAILGUN_API_KEY` and `MAILGUN_DOMAIN` in `.env` to send real mail.
+- **Tests:** mail is never sent; tests check `ActionMailer::Base.deliveries`.
+- **Production:** Mailgun.
+
+## Deploy to Railway
+
+The `Dockerfile` (not `Dockerfile.dev`) is what Railway builds.
+
+1. In Railway, create a project, add **Postgres**, then add a service from this GitHub repo.
+2. On the app service, set these variables:
+   - `DATABASE_URL` = `${{Postgres.DATABASE_URL}}`
+   - `SECRET_KEY_BASE`: run `bin/rails secret` inside `./camp` and paste the output
+   - `SOLID_QUEUE_IN_PUMA` = `1` (background jobs run inside the web process)
+   - `APP_HOST`: your Railway domain, e.g. `my-app.up.railway.app`
+   - `MAILGUN_API_KEY`, `MAILGUN_DOMAIN`, `MAIL_FROM`
+   - `HONEYBADGER_API_KEY`
+3. Networking: generate a domain with target port **80**.
+4. Deploy. The entrypoint creates the database and loads the Solid Queue/Cache/Cable tables on first boot. Production is never seeded, so create your first user from a Railway shell: `bin/rails runner 'User.create!(email: "you@yourdomain.com")'`.
+
+You can also do all of this from the Railway CLI (`railway login`, `railway link`, `railway up`) inside `./camp`.
+
+## Observability
+
+- **Ahoy** records one event per signed-in request, server-side. Ask it in SQL: who came back this week, which pages they use.
+- **Honeybadger** catches errors and slow requests in the server and the browser. Set `HONEYBADGER_API_KEY` in Railway (and in `.env` if you want dev errors reported).
+- **Honeybadger MCP:** Claude reads your production errors directly. In `./camp claude`, run `/mcp`, choose honeybadger, and log in once. Then "what broke in prod yesterday?" is a question you can ask. CLAUDE.md tells Claude to reproduce every prod error in a failing test before fixing it.
+
+## Get a developer on day 0
+
+This foundation keeps infrastructure simple, but infrastructure and operations are real work. A few hours from a professional developer at the start (to check your deploy, backups and secrets) is the professional move.
+
+## Using VS Code or Cursor?
+
+"Reopen in Container" uses the same `compose.yml` (see `.devcontainer/`).

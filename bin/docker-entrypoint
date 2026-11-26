@@ -1,0 +1,21 @@
+#!/bin/bash -e
+
+# If running the rails server then create or migrate existing database
+if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
+  ./bin/rails db:prepare
+
+  # Railway gives one Postgres. Solid Queue/Cache/Cable share it under separate
+  # migrations_paths (config/database.yml), so db:prepare sees the DB as existing and
+  # never loads their schemas. Load each one only when its table is missing:
+  # idempotent, and never drops live data on redeploy.
+  load_schema_if_missing() {
+    if ! ./bin/rails runner "exit(ActiveRecord::Base.connection.table_exists?('$1') ? 0 : 1)" 2>/dev/null; then
+      DISABLE_DATABASE_ENVIRONMENT_CHECK=1 ./bin/rails "$2"
+    fi
+  }
+  load_schema_if_missing solid_queue_jobs     db:schema:load:queue
+  load_schema_if_missing solid_cache_entries  db:schema:load:cache
+  load_schema_if_missing solid_cable_messages db:schema:load:cable
+fi
+
+exec "${@}"
