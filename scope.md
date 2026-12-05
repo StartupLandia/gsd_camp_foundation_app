@@ -47,6 +47,7 @@
 ## Feature Area — Sign in `[L1]`
 
 - [x] As a user, I sign in by entering my email and clicking the link I'm sent `[P0]`
+- [x] As a new user, I sign up with the same form: an unknown email gets an account and a link `[P0]`
 - [x] As a user, I stay signed in for 90 days `[P0]`
 - [x] As a user, I can sign out `[P0]`
 
@@ -67,3 +68,4 @@
 
 <!-- Changed your mind? Don't rewrite history. Strike it through above and date it here:
      - 2026-12-04: ~~single role~~ → two roles (owner, user). Found when... -->
+- 2026-12-05: ~~sign-in only, owner creates users~~ → one form signs in or signs up. Students' first deploy needs self sign-up.

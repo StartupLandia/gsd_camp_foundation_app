@@ -1,4 +1,6 @@
 {
+  "model": "opus",
+  "effortLevel": "low",
   "permissions": {
     "allow": [
       "Bash(bin/rails test:*)",
@@ -15,7 +17,9 @@
       "Bash(git push:*)"
     ]
   },
-  "enabledMcpjsonServers": ["honeybadger"],
+  "enabledMcpjsonServers": [
+    "honeybadger"
+  ],
   "hooks": {
     "SessionStart": [
       {

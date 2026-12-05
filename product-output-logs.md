@@ -11,10 +11,20 @@
 
 <!-- Present tense. Capabilities, not history. Updated every session, never reconstructed at the end. -->
 
-A Rails 8 app. Users sign in by emailed magic link (no passwords): enter an email at
-`/users/sign_in`, get a link, click it, stay signed in for 90 days. In development the email
-lands in the local inbox at `/letter_opener`; in production it is sent by Mailgun.
-There is no self-registration: users are created by seed or console.
+A Rails 8 app. One form at `/users/sign_in` signs in or signs up: enter any email, get a magic
+link (no passwords), click it, stay signed in for 90 days. An unknown email gets an account on
+the spot; an invalid one gets an error and nothing is created or sent. With `MAILGUN_API_KEY` set,
+mail goes through Mailgun (dev and prod); without it, dev mail lands in `/letter_opener`.
+
+Development has the same shape as production: one Postgres holds the app tables plus Solid
+Queue, Cache and Cable. `bin/prepare-db` sets the database up the same way in both (called by
+`bin/dev` locally and the Docker entrypoint on Railway). Jobs run inside Puma when
+`SOLID_QUEUE_IN_PUMA=1`.
+
+`./camp` enters "the camp" (green `camp:/app$` prompt): the Docker dev environment where Claude
+Code runs (Opus, low effort, set in `.claude/settings.json`). Claude and Railway logins persist in
+volumes. Secrets live only in `.env`, edited by the student on their own computer; Claude never
+prints them.
 
 Every signed-in request is recorded as an Ahoy event (`controller#action`), server-side only;
 Turbo prefetch is off so one click is one event. Server and browser errors and performance go to
@@ -42,16 +52,51 @@ prod image boot, redeploy and data persistence against an empty Postgres.
 
 #### Changes
 
-| Description | ✨ | 🐛 | ⚡ | 🔒 | ❌ |
+| Description | 🔧 | 🐛 | ⚡ | 🔒 | ❌ |
 |---|:---:|:---:|:---:|:---:|:---:|
-| One-command Docker dev environment (`./camp`) with Claude Code, Railway CLI, gh, psql | ✨ | | | | |
-| Passwordless magic-link sign-in (Devise + devise-passwordless), no self-registration | ✨ | | | 🔒 | |
-| Dev inbox at /letter_opener, Mailgun in production | ✨ | | | | |
-| Single-DB Railway production: Solid Queue/Cache/Cable schemas load on first boot | ✨ | 🐛 | | | |
+| One-command Docker dev environment (`./camp`) with Claude Code, Railway CLI, gh, psql | 🔧 | | | | |
+| Passwordless magic-link sign-in (Devise + devise-passwordless), no self-registration | 🔧 | | | 🔒 | |
+| Dev inbox at /letter_opener, Mailgun in production | 🔧 | | | | |
+| Single-DB Railway production: Solid Queue/Cache/Cable schemas load on first boot | 🔧 | 🐛 | | | |
 | Production is never seeded | | | | 🔒 | |
 | Shared master.key and credentials removed; SECRET_KEY_BASE from env | | | | 🔒 | ❌ |
-| Configurable host port (`APP_PORT`) | ✨ | | | | |
-| Server-side product analytics (Ahoy), one event per signed-in request, prefetch off | ✨ | | | | |
-| Honeybadger errors + Insights, server and browser; key from env only | ✨ | | | 🔒 | |
-| Honeybadger MCP (hosted, read-only) for Claude | ✨ | | | | |
-| GSD workflow: CLAUDE.md, scope/output/test/time templates, session commands, git-commit deny | ✨ | | | | |
+| Configurable host port (`APP_PORT`) | 🔧 | | | | |
+| Server-side product analytics (Ahoy), one event per signed-in request, prefetch off | 🔧 | | | | |
+| Honeybadger errors + Insights, server and browser; key from env only | 🔧 | | | 🔒 | |
+| Honeybadger MCP (hosted, read-only) for Claude | 🔧 | | | | |
+| GSD workflow: CLAUDE.md, scope/output/test/time templates, session commands, git-commit deny | 🔧 | | | | |
+
+### 2026-12-04 / 05 — Student setup path: keys, the camp, sign-up
+
+**Asked:** walk the student experience from an empty codebase through every outside account
+(Mailgun, Railway, Honeybadger, Twitter next week), find what breaks, and fix it. Log account
+findings for review. Add self sign-up.
+
+**Done:** `api_accounts.md` (Mailgun free/sandbox limits, DMARC spam quarantine, SendGrid
+comparison). Fixed the root-owned Railway volume that blocked `railway login`. Claude state fully
+in its volume. Renamed the prompt to `camp:/app$` and the docs to "your computer" / "the camp".
+`.env` created on first `./camp`, nano added, secrets rule in CLAUDE.md. Claude defaults to Opus,
+low effort. One-form sign-in/sign-up (test-first). Dev now matches prod: Solid Queue/Cache/Cable
+on the dev Postgres via shared `bin/prepare-db` (made outside this conversation, reviewed here).
+
+**Approx. tokens:** ~150k
+
+#### Changes
+
+| Description | 🔧 | 🐛 | ⚡ | 🔒 | ❌ |
+|---|:---:|:---:|:---:|:---:|:---:|
+| One form signs in or signs up; unknown email creates the account | 🔧 | | | | |
+| Invalid email on sign-in shows an error, creates nothing, sends nothing | | 🐛 | | | |
+| `railway login` failed: Railway volume was root-owned; image creates it, `./camp` re-owns on start | | 🐛 | | | |
+| All Claude state (incl. `.claude.json`) kept in its volume via `CLAUDE_CONFIG_DIR` | | 🐛 | | | |
+| Dev uses Solid Queue/Cache/Cable on one Postgres, same as prod (`bin/prepare-db`) | 🔧 | | ⚡ | | |
+| `.env` auto-created on first `./camp`; `.env.example` adds `SOLID_QUEUE_IN_PUMA`, `SECRET_KEY_BASE` | 🔧 | | | | |
+| Prompt `camp:/app$`; README and banner speak "your computer" / "the camp" | 🔧 | | | | |
+| nano in the camp; README section on editing `.env` | 🔧 | | | | |
+| CLAUDE.md: Claude never prints `.env` values, verifies keys by using them | | | | 🔒 | |
+| Claude Code defaults to Opus, low effort (project settings) | 🔧 | | | | |
+| Magic-link host: dev follows `APP_PORT`; prod uses Railway's domain automatically, `APP_HOST` overrides | | 🐛 | | | |
+| `api_accounts.md`: per-service account notes for the student setup path | 🔧 | | | | |
+| README: first prod user signs up in the app (manual runner step removed) | | | | | ❌ |
+
+`✅ 13 runs, 42 assertions, 0 failures, 0 errors, 0 skips ✅`

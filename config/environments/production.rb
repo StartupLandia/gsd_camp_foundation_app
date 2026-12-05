@@ -58,8 +58,11 @@ Rails.application.configure do
   # config.action_mailer.raise_delivery_errors = false
 
   # Set host to be used by links generated in mailer templates.
-  # Railway: set APP_HOST to your public domain.
-  config.action_mailer.default_url_options = { host: ENV.fetch("APP_HOST", "example.com"), protocol: "https" }
+  # Magic links need the public domain. Railway sets RAILWAY_PUBLIC_DOMAIN once you generate a
+  # domain; APP_HOST overrides it (custom domain).
+  config.action_mailer.default_url_options = {
+    host: ENV["APP_HOST"].presence || ENV.fetch("RAILWAY_PUBLIC_DOMAIN", "example.com"), protocol: "https"
+  }
 
   # Real mail via Mailgun (magic links). Set MAILGUN_API_KEY + MAILGUN_DOMAIN on Railway.
   config.action_mailer.delivery_method = :mailgun

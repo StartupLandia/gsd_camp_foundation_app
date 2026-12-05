@@ -29,3 +29,30 @@
 **Fast wins:** a Rails foundation verified for production in under an hour. go's Aug 30 prod bug was prevented here by porting its fix.
 
 **Quotable:** "you have to write it down correctly on the first pass"
+
+---
+
+## 2026-12-04 — Student setup path: keys, the camp, sign-up
+
+**Shipped (1 line):** walked the student path through Mailgun/Railway keys; fixed the Railway volume and Claude state persistence; "the camp" naming; one-form sign-up; `api_accounts.md`.
+
+**Decisions & why:**
+- Mailgun sandbox for class, own domain later: free, no card; 5 authorized recipients is enough to prove the bridges.
+- Not SendGrid: free plan died 2025-05; long term students should use the stack I inherit.
+- Secrets typed by the student, never pasted to Claude: chat is the leak.
+- `camp:/app$` over `gsd-camp`/`camp-shell`: name the place after the command; "gsd" collides; no "container" jargon.
+- Sign-in = sign-up (find-or-create): first deploy needs self sign-up; removes the runner step.
+
+**Method / reach-for:** play the student from an empty codebase; `/shot` screenshots as bug reports; `dig` to confirm DMARC; `ls -la` inside the container to find ownership; red-green for sign-up; read unexplained diffs before staging.
+
+**Friction:** ran Claude on the host (rbenv error), not in the camp. `railway login` blocked by a root-owned volume. Mailgun's own test mail quarantined to spam. Overnight session: the time log can't give active hours.
+
+**Human steer:**
+- Claude treated letter_opener as a given → "i never actually specified that and it will confuse beginners" → dev mail moving to real Mailgun.
+- Claude framed Mailgun as a live lesson → "too many small detailed questions… wrecks learning" → manual + my configured key as fallback.
+- Claude taught "shell vs container" → "teaching non devs about different shells… is complex" → two places: your computer, the camp.
+- Claude defended the `:async` dev default → "what is the benefit… if psql handles it all?" → dev matches prod.
+
+**Fast wins:** volume-ownership and Claude-state bugs found and fixed in minutes from one pasted error.
+
+**Quotable:** "i want stacks in better shape when they get to me"

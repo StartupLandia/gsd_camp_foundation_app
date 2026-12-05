@@ -4,7 +4,7 @@ FROM ruby:4.0.9-slim
 
 RUN apt-get update -qq && apt-get install -y --no-install-recommends \
       build-essential libpq-dev libyaml-dev postgresql-client \
-      git curl ca-certificates gh vim less sudo \
+      git curl ca-certificates gh vim nano less sudo \
     && rm -rf /var/lib/apt/lists/*
 
 # Non-root user: Claude Code won't skip permission prompts as root.
@@ -14,6 +14,9 @@ RUN useradd -m -u ${UID} -s /bin/bash dev \
     && mkdir -p /usr/local/bundle /app && chown -R dev /usr/local/bundle /app
 
 USER dev
+# Mount points for the claude/railway volumes must exist, or Docker creates them root-owned.
+RUN mkdir -p /home/dev/.railway /home/dev/.claude
+RUN echo 'PS1="\[\e[32m\]camp\[\e[0m\]:\[\e[34m\]\w\[\e[0m\]\$ "' >> /home/dev/.bashrc
 ENV PATH="/home/dev/.local/bin:/home/dev/.railway/bin:${PATH}" \
     BUNDLE_PATH=/usr/local/bundle
 

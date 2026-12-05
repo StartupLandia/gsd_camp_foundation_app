@@ -1,5 +1,5 @@
 Rails.application.routes.draw do
-  # Sign-in only: no self-registration, no passwords.
+  # One form signs in or signs up (Users::SessionsController#create). No passwords.
   devise_for :users, skip: %i[registrations passwords], controllers: { sessions: "users/sessions" }
   devise_scope :user do
     get "users/check_email", to: "users/sessions#check_email"

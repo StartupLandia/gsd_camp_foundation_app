@@ -5,6 +5,9 @@ if ! gem list foreman -i --silent; then
   gem install foreman
 fi
 
+# Same database setup as production (Solid Queue/Cache/Cable tables included)
+./bin/prepare-db
+
 # Default to port 3000 if not specified
 export PORT="${PORT:-3000}"
 

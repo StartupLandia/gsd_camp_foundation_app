@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 # GSD Camp Foundation App: the whole workflow, one command. Only requirement: Docker.
 #
-#   ./camp          start everything, open a shell inside (same as ./camp shell)
-#   ./camp claude   start everything, open Claude Code inside the container
+#   ./camp          start everything, enter the camp (same as ./camp shell)
+#   ./camp claude   start everything, enter the camp and open Claude Code
 #   ./camp server   start everything, run the app (http://localhost:$APP_PORT)
 #   ./camp test     run the test suite
 #   ./camp reset    wipe and rebuild the database (keeps your code)
 #   ./camp down     stop everything
 set -euo pipefail
 cd "$(dirname "$0")"
+
+[ -f .env ] || cp .env.example .env
 
 export APP_PORT="${APP_PORT:-$(grep -s '^APP_PORT=' .env | cut -d= -f2)}"
 export APP_PORT="${APP_PORT:-3000}"
@@ -21,6 +23,8 @@ fi
 up() {
   docker compose up -d --build --wait db >/dev/null
   docker compose up -d --build app >/dev/null
+  # Volumes created before the mount points existed in the image are root-owned. Fix every start.
+  docker compose exec -T -u root app chown dev:dev /home/dev/.railway /home/dev/.claude
   # Fresh volumes (first run, or after `docker compose down -v`) need gems and a database.
   if ! docker compose exec -T app bundle check >/dev/null 2>&1; then
     echo "First run: installing gems..."
@@ -35,7 +39,7 @@ up() {
 banner() {
   cat <<MSG
 
-  GSD Camp Foundation App is running.
+  You are in the camp. (Type exit to go back to your computer.)
 
     bin/dev           app at http://localhost:${APP_PORT}  (sign in: demo@example.com)
                       magic links land in http://localhost:${APP_PORT}/letter_opener

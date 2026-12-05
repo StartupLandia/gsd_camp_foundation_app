@@ -10,26 +10,35 @@ cd my-app
 
 The first run takes a few minutes (it builds the image and creates the database). After that it's seconds.
 
-Docker is the only thing you install. Ruby 4, Rails 8.1, Postgres 17, Claude Code, the Railway CLI and the GitHub CLI all live inside the container.
+Docker is the only thing you install. Ruby 4, Rails 8.1, Postgres 17, Claude Code, the Railway CLI and the GitHub CLI all live in the camp: a virtual computer inside Docker. Your prompt turns into a green `camp:/app$` when you are in it.
 
 ## The commands
 
 | | |
 |---|---|
-| `./camp` | start everything and open a shell inside the container |
-| `./camp claude` | open Claude Code inside the container |
+| `./camp` | enter the camp |
+| `./camp claude` | enter the camp and open Claude Code |
 | `./camp server` | run the app at http://localhost:3000 |
 | `./camp test` | run the test suite |
 | `./camp reset` | wipe and rebuild the database (your code is untouched) |
 | `./camp down` | stop everything |
 
-Is port 3000 already in use? Copy `.env.example` to `.env` and set `APP_PORT=3001`.
+Is port 3000 already in use? Open `.env` and set `APP_PORT=3001`.
+
+## Editing `.env`
+
+`./camp` creates `.env` from `.env.example` the first time you run it. Your project folder is shared between your computer and the camp, so you can edit `.env` two ways:
+
+- **On your computer:** open `.env` in any editor (BBEdit, TextEdit, VS Code) and save.
+- **In the camp:** run `nano .env`. Save with `Ctrl+O` then Enter, exit with `Ctrl+X`.
+
+Changes take effect when you re-enter: type `exit` to leave the camp, then run `./camp` again.
 
 Sign in as `demo@example.com`. In development the sign-in email lands in the local inbox at http://localhost:3000/letter_opener.
 
 ## Why Claude runs in the container
 
-`./camp claude` runs Claude Code with permission prompts off. It can install, migrate and run anything it needs, and the only machine it can touch is this container. The first time, it asks you to log in: open the link it prints and paste back the code.
+`./camp claude` runs Claude Code with permission prompts off. It can install, migrate and run anything it needs, and the only machine it can touch is the camp. The first time, it asks you to log in: open the link it prints and paste back the code.
 
 ## The workflow
 
@@ -71,15 +80,15 @@ The `Dockerfile` (not `Dockerfile.dev`) is what Railway builds.
 1. In Railway, create a project, add **Postgres**, then add a service from this GitHub repo.
 2. On the app service, set these variables:
    - `DATABASE_URL` = `${{Postgres.DATABASE_URL}}`
-   - `SECRET_KEY_BASE`: run `bin/rails secret` inside `./camp` and paste the output
+   - `SECRET_KEY_BASE`: run `bin/rails secret` in the camp and paste the output into `.env`
    - `SOLID_QUEUE_IN_PUMA` = `1` (background jobs run inside the web process)
-   - `APP_HOST`: your Railway domain, e.g. `my-app.up.railway.app`
+   - `APP_HOST`: only for a custom domain. Magic links use the Railway domain automatically once you generate it (step 3)
    - `MAILGUN_API_KEY`, `MAILGUN_DOMAIN`, `MAIL_FROM`
    - `HONEYBADGER_API_KEY`
 3. Networking: generate a domain with target port **80**.
-4. Deploy. The entrypoint creates the database and loads the Solid Queue/Cache/Cable tables on first boot. Production is never seeded, so create your first user from a Railway shell: `bin/rails runner 'User.create!(email: "you@yourdomain.com")'`.
+4. Deploy. The entrypoint creates the database and loads the Solid Queue/Cache/Cable tables on first boot. Production is never seeded: open your app and sign up with your email.
 
-You can also do all of this from the Railway CLI (`railway login`, `railway link`, `railway up`) inside `./camp`.
+You can also do all of this from the Railway CLI (`railway login`, `railway link`, `railway up`) in the camp.
 
 ## Observability
 

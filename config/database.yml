@@ -24,8 +24,20 @@ default: &default
 
 
 development:
-  <<: *default
-  database: gsd_camp_foundation_app_development
+  # Same shape as production: one Postgres, with cache, queue and cable
+  # sharing it. What works on Railway works here.
+  primary: &primary_development
+    <<: *default
+    database: gsd_camp_foundation_app_development
+  cache:
+    <<: *primary_development
+    migrations_paths: db/cache_migrate
+  queue:
+    <<: *primary_development
+    migrations_paths: db/queue_migrate
+  cable:
+    <<: *primary_development
+    migrations_paths: db/cable_migrate
 
   # The specified database role being used to connect to PostgreSQL.
   # To create additional roles in PostgreSQL see `$ createuser --help`.

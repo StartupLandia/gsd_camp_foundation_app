@@ -62,6 +62,7 @@ end
 - **Enums are string-backed, always** (`enum :status, { open: "open", closed: "closed" }` over a `t.string` column). A raw DB row must be self-describing.
 - **Migrations are append-only.** Never edit a migration that has run.
 - **Seed data is fabricated, always.** Never commit real names, emails, addresses or customer data.
+- **Never print, echo or repeat values from `.env`.** The student types secrets into `.env` themselves (in an editor on their computer). To check a key, use it (send the test email, call the API) and report whether it worked, never the value.
 - **Security lives in code.** Every read of user-owned data goes through the signed-in user (`current_user.projects.find(params[:id])`), never `Project.find(params[:id])`. Test it.
 
 ## Testing
