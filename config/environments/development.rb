@@ -32,7 +32,7 @@ Rails.application.configure do
   config.active_storage.service = :local
 
   # Don't care if the mailer can't send.
-  config.action_mailer.raise_delivery_errors = false
+  config.action_mailer.raise_delivery_errors = true # a broken Mailgun setup shows up as an error, not silence
 
   # Make template changes take effect immediately.
   config.action_mailer.perform_caching = false
@@ -41,14 +41,9 @@ Rails.application.configure do
   # Magic links point at the host port you open in the browser (APP_PORT in .env).
   config.action_mailer.default_url_options = { host: "localhost", port: ENV.fetch("APP_PORT", 3000) }
 
-  # Mail in dev: with no MAILGUN_API_KEY, mail lands in the local inbox at /letter_opener.
-  # Set MAILGUN_API_KEY + MAILGUN_DOMAIN in .env to send real mail.
-  if ENV["MAILGUN_API_KEY"].present?
-    config.action_mailer.delivery_method = :mailgun
-    config.action_mailer.mailgun_settings = { api_key: ENV["MAILGUN_API_KEY"], domain: ENV["MAILGUN_DOMAIN"] }
-  else
-    config.action_mailer.delivery_method = :letter_opener_web
-  end
+  # Mail in dev is real mail through Mailgun, same as production (MAILGUN_* in .env).
+  config.action_mailer.delivery_method = :mailgun
+  config.action_mailer.mailgun_settings = { api_key: ENV["MAILGUN_API_KEY"], domain: ENV["MAILGUN_DOMAIN"] }
   config.action_mailer.perform_deliveries = true
 
   # Print deprecation notices to the Rails logger.

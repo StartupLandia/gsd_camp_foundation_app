@@ -13,8 +13,8 @@
 
 A Rails 8 app. One form at `/users/sign_in` signs in or signs up: enter any email, get a magic
 link (no passwords), click it, stay signed in for 90 days. An unknown email gets an account on
-the spot; an invalid one gets an error and nothing is created or sent. With `MAILGUN_API_KEY` set,
-mail goes through Mailgun (dev and prod); without it, dev mail lands in `/letter_opener`.
+the spot; an invalid one gets an error and nothing is created or sent. Mail goes through Mailgun in
+dev and prod alike; there is no local fake inbox and no seeded user.
 
 Development has the same shape as production: one Postgres holds the app tables plus Solid
 Queue, Cache and Cable. `bin/prepare-db` sets the database up the same way in both (called by
@@ -22,9 +22,13 @@ Queue, Cache and Cable. `bin/prepare-db` sets the database up the same way in bo
 `SOLID_QUEUE_IN_PUMA=1`.
 
 `./camp` enters "the camp" (green `camp:/app$` prompt): the Docker dev environment where Claude
-Code runs (Opus, low effort, set in `.claude/settings.json`). Claude and Railway logins persist in
-volumes. Secrets live only in `.env`, edited by the student on their own computer; Claude never
-prints them.
+Code runs (Opus, low effort). Every `./camp …` command works from your computer or inside the
+camp. `./camp status` (and `/camp-status` in Claude) reports ready-to-build and ready-to-deploy:
+❌ required, ⚪ optional (Honeybadger, GitHub); a one-line summary prints on every entry.
+`./camp connect github|railway` logs in without a browser in the camp. Claude, GitHub and
+Railway logins persist in Docker volumes. Settings live in `.env`, started from `seed/.env.seed`;
+`OWNER_NAME` / `OWNER_EMAIL` stamp git commits, and Claude offers to fill them from GitHub.
+Every other `.env` value is a secret the student types; Claude never prints them.
 
 Every signed-in request is recorded as an Ahoy event (`controller#action`), server-side only;
 Turbo prefetch is off so one click is one event. Server and browser errors and performance go to
@@ -100,3 +104,35 @@ on the dev Postgres via shared `bin/prepare-db` (made outside this conversation,
 | README: first prod user signs up in the app (manual runner step removed) | | | | | ❌ |
 
 `✅ 13 runs, 42 assertions, 0 failures, 0 errors, 0 skips ✅`
+
+### 2026-12-06 — Camp status, connect, and no fake inbox
+
+**Asked:** make optional setup read as optional, review everything uncommitted before open
+sourcing Tuesday, and remove letter_opener completely ("catch and reroute" confuses beginners).
+
+**Done:** reviewed the camp-side Claude's work (`./camp status` / `/camp-status`, `./camp connect`,
+owner name/email hook, gh volume, `seed/.env.seed`, `working-principles.md`, `unix_foundations.md`)
+and staged the files it left untracked. Status summary splits required from optional
+(test-first). Secret scan of full history: clean, no rewrite needed. letter_opener removed: gem,
+route, dev fallback, check-email link, demo seed user, docs. Dev mail is Mailgun only and raises
+on failure.
+
+**Approx. tokens:** ~80k
+
+#### Changes
+
+| Description | 🔧 | 🐛 | ⚡ | 🔒 | ❌ |
+|---|:---:|:---:|:---:|:---:|:---:|
+| `./camp status` and `/camp-status`: ready-to-build / ready-to-deploy checklist, never prints secrets | 🔧 | | | 🔒 | |
+| One-line status on every camp entry; optional items (Honeybadger, GitHub) no longer warn | 🔧 | 🐛 | | | |
+| `./camp connect github|railway`: browserless logins; every `./camp` command works inside the camp too | 🔧 | | | | |
+| Owner name/email from `.env` stamp git commits; Claude offers to fill them from GitHub | 🔧 | | | | |
+| GitHub login persists in a volume; `git push` uses the gh login | 🔧 | | | | |
+| `.env.example` → `seed/.env.seed`; shell settings in `config/camp.bashrc` (no rebuild to change) | | | ⚡ | | |
+| `working-principles.md` and `unix_foundations.md` added | 🔧 | | | | |
+| letter_opener removed: dev mail is real Mailgun, delivery errors raise | | | | | ❌ |
+| `demo@example.com` seed user removed: sign up with your own email | | | | | ❌ |
+| Untracked `bin/camp-status` and its test staged (clones would have broken) | | 🐛 | | | |
+
+
+`✅ 31 runs, 90 assertions, 0 failures, 0 errors, 0 skips ✅`

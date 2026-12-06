@@ -14,9 +14,8 @@ RUN useradd -m -u ${UID} -s /bin/bash dev \
     && mkdir -p /usr/local/bundle /app && chown -R dev /usr/local/bundle /app
 
 USER dev
-# Mount points for the claude/railway volumes must exist, or Docker creates them root-owned.
-RUN mkdir -p /home/dev/.railway /home/dev/.claude
-RUN echo 'PS1="\[\e[32m\]camp\[\e[0m\]:\[\e[34m\]\w\[\e[0m\]\$ "' >> /home/dev/.bashrc
+# Mount points for the claude/railway/gh volumes must exist, or Docker creates them root-owned.
+RUN mkdir -p /home/dev/.railway /home/dev/.claude /home/dev/.config/gh
 ENV PATH="/home/dev/.local/bin:/home/dev/.railway/bin:${PATH}" \
     BUNDLE_PATH=/usr/local/bundle
 
@@ -25,6 +24,10 @@ RUN curl -fsSL https://claude.ai/install.sh | bash
 RUN curl -fsSL https://railway.com/install.sh | sh -s -- --bin-dir /home/dev/.local/bin
 
 RUN gem install rails -v 8.1.4.1 --no-document
+
+# Keep cheap, often-changed lines LAST: a change rebuilds every line below it.
+# Shell settings live in the project (config/camp.bashrc), so editing them needs no rebuild at all.
+RUN echo '[ -f /app/config/camp.bashrc ] && . /app/config/camp.bashrc' >> /home/dev/.bashrc
 
 WORKDIR /app
 EXPOSE 3000

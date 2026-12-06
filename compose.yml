@@ -28,6 +28,15 @@ services:
       DB_PASSWORD: postgres
       BINDING: 0.0.0.0
       CLAUDE_CONFIG_DIR: /home/dev/.claude  # keep all Claude state (incl. .claude.json) in the volume
+      # Git stamps commits with your name/email from .env (survives rebuilds, unlike ~/.gitconfig)
+      GIT_AUTHOR_NAME: ${OWNER_NAME:-}
+      GIT_AUTHOR_EMAIL: ${OWNER_EMAIL:-}
+      GIT_COMMITTER_NAME: ${OWNER_NAME:-}
+      GIT_COMMITTER_EMAIL: ${OWNER_EMAIL:-}
+      # git push over HTTPS uses your gh login (gh auth login), no SSH key needed
+      GIT_CONFIG_COUNT: 1
+      GIT_CONFIG_KEY_0: credential.https://github.com.helper
+      GIT_CONFIG_VALUE_0: "!gh auth git-credential"
     ports:
       - "${APP_PORT:-3000}:3000"
     volumes:
@@ -35,6 +44,7 @@ services:
       - bundle:/usr/local/bundle
       - claude:/home/dev/.claude
       - railway:/home/dev/.railway
+      - gh:/home/dev/.config/gh
     stdin_open: true
     tty: true
     command: sleep infinity
@@ -44,3 +54,4 @@ volumes:
   bundle:
   claude:
   railway:
+  gh:

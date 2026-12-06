@@ -2,6 +2,8 @@
 
 > **Read `scope.md` first.** It is the spec. This file governs *how* to build;
 > scope.md governs *what* to build.
+>
+> **Read `working-principles.md` too.** It says who this is for and what Claude owns.
 
 ## Project Context
 
@@ -32,7 +34,7 @@ You are pairing with a builder who owns the product. Be direct. When in doubt, c
 - ERB, Importmaps + Stimulus + Turbo. Prefer Turbo Frames/Streams over custom JS
 - Tailwind via tailwindcss-rails
 - Devise + devise-passwordless: sign in by emailed magic link, no passwords
-- Mail: letter_opener_web in dev (`/letter_opener`), Mailgun in production
+- Mail: Mailgun in development and production, real email both places. No local fake inbox.
 - Ahoy (server-side analytics) + Honeybadger (errors + performance, server and browser). See **Observability** below.
 - Deploy: the `Dockerfile` on Railway. No Kamal.
 
@@ -62,7 +64,7 @@ end
 - **Enums are string-backed, always** (`enum :status, { open: "open", closed: "closed" }` over a `t.string` column). A raw DB row must be self-describing.
 - **Migrations are append-only.** Never edit a migration that has run.
 - **Seed data is fabricated, always.** Never commit real names, emails, addresses or customer data.
-- **Never print, echo or repeat values from `.env`.** The student types secrets into `.env` themselves (in an editor on their computer). To check a key, use it (send the test email, call the API) and report whether it worked, never the value.
+- **Never print, echo or repeat values from `.env`.** The student types secrets into `.env` themselves (in an editor on their computer). Exception: `OWNER_NAME` / `OWNER_EMAIL` are not secrets; Claude may read, show and write those two lines, with the student confirming (see `bin/camp-owner-hook`). To check a key, use it (send the test email, call the API) and report whether it worked, never the value.
 - **Security lives in code.** Every read of user-owned data goes through the signed-in user (`current_user.projects.find(params[:id])`), never `Project.find(params[:id])`. Test it.
 
 ## Testing

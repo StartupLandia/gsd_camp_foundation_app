@@ -69,10 +69,6 @@ gem "devise"
 gem "devise-passwordless"
 gem "mailgun-ruby"
 
-group :development do
-  gem "letter_opener_web"
-end
-
 # Lightweight product analytics (server-side only) + error/performance monitoring
 gem "ahoy_matey"
 gem "honeybadger"

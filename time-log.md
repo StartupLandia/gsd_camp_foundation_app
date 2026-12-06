@@ -9,5 +9,6 @@
 |---|---|---|---|---|---|
 | 2026-11-26 | Foundation build | 04:22 | 05:12 | 0h 50m | Docker + Ruby 4 + Rails 8.1 foundation, magic link, Railway single-DB, Ahoy, Honeybadger + MCP, workflow files |
 | 2026-12-04 | Student setup path: keys, the camp, sign-up | 16:46 | 07:57 (12-05) | ? | Spanned overnight; active time not measured. Mailgun/Railway setup, camp naming, volume fixes, sign-up |
+| 2026-12-06 | Camp status, connect, no fake inbox | 10:11 | 14:15 | 4h 04m | Wall clock, includes breaks. Status optional split, pre-open-source review, letter_opener removed |
 
-**Running total:** 0h 50m + this session (fill in active time)
+**Running total:** 4h 54m + the 2026-12-04 session (fill in active time)

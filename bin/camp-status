@@ -1,0 +1,15 @@
+#!/usr/bin/env ruby
+# Is this camp ready to build and deploy? Never prints secret values.
+#   bin/camp-status          full checklist (exit 1 if something required is missing)
+#   bin/camp-status --brief  one line, shown every time you enter the camp
+require_relative "../lib/camp_status"
+
+Dir.chdir(File.expand_path("..", __dir__))
+status = CampStatus.new(env_file: ".env")
+
+if ARGV.include?("--brief")
+  puts status.brief
+else
+  puts status.report
+  exit 1 if status.required_failures?
+end

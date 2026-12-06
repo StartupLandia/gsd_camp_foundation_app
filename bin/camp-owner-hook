@@ -1,0 +1,24 @@
+#!/usr/bin/env ruby
+# Claude Code SessionStart hook: if OWNER_NAME / OWNER_EMAIL are blank in .env,
+# tell Claude to offer to fill them in with the human. Prints nothing when both are set.
+require "json"
+require_relative "../lib/camp_status"
+
+Dir.chdir(File.expand_path("..", __dir__))
+missing = CampStatus.new(env_file: ".env").missing_owner_vars
+exit if missing.empty?
+
+instructions = <<~MSG
+  #{missing.join(" and ")} #{missing.one? ? "is" : "are"} blank or missing in .env. In your first reply, whatever the human asks, lead with one short question offering to set them up together:
+  1. If `gh auth status` fails, ask the human to run `! ./camp connect github` (it shows a code to enter at github.com).
+  2. Read their GitHub name and email: `gh api user --jq '.name, .email'`. If the email is empty (it's private), try `gh api user/emails --jq '.[] | select(.primary) | .email'`; if that is refused, run `! gh auth refresh -s user:email` first, or just ask them.
+  3. Show the name and email, ask them to confirm or correct, then write OWNER_NAME and OWNER_EMAIL into .env (change or add those two lines only; touch nothing else in .env).
+  4. Tell them: this email is how they sign in to their app, so on a Mailgun sandbox it must also be an authorized recipient. Their work gets stamped with it after they type `exit`, then `./camp`.
+  If they decline, drop it.
+MSG
+
+# systemMessage is shown to the human (Claude can't speak first); additionalContext tells Claude what to do.
+puts({
+  systemMessage: "⛺ Camp setup: your name and email aren't set yet. Say hi and Claude will set them up with you (2 minutes).",
+  hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: instructions }
+}.to_json)

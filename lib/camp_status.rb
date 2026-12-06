@@ -1,0 +1,156 @@
+require "json"
+require "net/http"
+require "open3"
+
+# Is this camp ready to build, and ready to deploy? Plain Ruby, no Rails boot,
+# so `bin/camp-status` stays fast. Reports outcomes only: never prints a value from .env.
+class CampStatus
+  Check = Struct.new(:group, :label, :ok, :required, :hint, keyword_init: true) do
+    def ok? = ok
+  end
+
+  OWNER_VARS = %w[OWNER_NAME OWNER_EMAIL].freeze
+  MAILGUN_VARS = %w[MAILGUN_API_KEY MAILGUN_DOMAIN MAIL_FROM].freeze
+  DEPLOY_VARS = (MAILGUN_VARS + %w[SECRET_KEY_BASE]).freeze
+
+  SHELL = lambda do |cmd|
+    out, status = Open3.capture2e(cmd)
+    [ out, status.success? ]
+  rescue SystemCallError
+    [ "", false ]
+  end
+
+  # Read-only: asks Mailgun about the domain. Sends no email.
+  MAILGUN = lambda do |key, domain|
+    uri = URI("https://api.mailgun.net/v3/domains/#{domain}")
+    request = Net::HTTP::Get.new(uri)
+    request.basic_auth("api", key)
+    Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: 5, read_timeout: 5) do |http|
+      http.request(request).is_a?(Net::HTTPSuccess)
+    end
+  rescue StandardError
+    false
+  end
+
+  def initialize(env_file:, shell: SHELL, mailgun: MAILGUN)
+    @env = parse(env_file)
+    @shell = shell
+    @mailgun = mailgun
+  end
+
+  def checks
+    @checks ||= [
+      tools_check,
+      claude_check,
+      owner_check,
+      mailgun_check,
+      railway_check,
+      deploy_env_check,
+      honeybadger_check,
+      github_check
+    ]
+  end
+
+  def required_failures?
+    checks.any? { |c| c.required && !c.ok? }
+  end
+
+  def missing_owner_vars = missing(OWNER_VARS)
+
+  def report
+    lines = []
+    { build: "Build: ready to build", deploy: "Deploy: ready to ship" }.each do |group, title|
+      lines << title
+      checks.select { |c| c.group == group }.each do |c|
+        lines << "  #{c.ok? ? "✅" : (c.required ? "❌" : "⚪")} #{c.label}"
+        lines << "     #{c.hint}" if !c.ok? && c.hint
+      end
+      lines << ""
+    end
+    lines << "Ask Claude to help with anything marked ❌ (run /camp-status in Claude)." if required_failures?
+    lines.join("\n")
+  end
+
+  def brief
+    names = ->(list) { list.map { |c| c.label.sub(/ \(.*\)\z/, "") }.join(", ") }
+    required, optional = checks.reject(&:ok?).partition(&:required)
+    optional_note = optional.any? ? " Optional: #{names.(optional)}." : ""
+    return "✅ Camp ready: build and deploy are all set up.#{optional_note}" if required.empty?
+    "⚠️  Not set up yet: #{names.(required)}.#{optional_note} Run ./camp status for details, or ask Claude (/camp-status)."
+  end
+
+  private
+
+  def parse(path)
+    return {} unless File.exist?(path)
+    File.readlines(path).each_with_object({}) do |line, env|
+      next if line.strip.start_with?("#") || !line.include?("=")
+      name, value = line.split("=", 2)
+      env[name.strip] = value.strip.delete_prefix('"').delete_suffix('"')
+    end
+  end
+
+  def set?(name) = !@env[name].to_s.empty?
+
+  def missing(names) = names.reject { |n| set?(n) }
+
+  def run(cmd) = @shell.call(cmd)
+
+  def check(group, label, ok, required: true, hint: nil)
+    Check.new(group: group, label: label, ok: ok, required: required, hint: hint)
+  end
+
+  def tools_check
+    _, gems_ok = run("bundle check")
+    migrations, db_ok = run("bin/rails db:migrate:status")
+    pending = migrations.lines.any? { |l| l.strip.start_with?("down") }
+    hint =
+      if !gems_ok then "Gems are missing. Ask Claude to run bundle install."
+      elsif !db_ok then "Can't reach the database. Is the camp running (./camp)?"
+      elsif pending then "Database changes are waiting. Ask Claude to run the migrations."
+      end
+    check(:build, "Tools ready", gems_ok && db_ok && !pending, hint: hint)
+  end
+
+  def claude_check
+    out, = run("claude auth status")
+    logged_in = (JSON.parse(out)["loggedIn"] rescue false)
+    check(:build, "Claude Code logged in", logged_in == true, hint: "Run claude, then /login.")
+  end
+
+  def owner_check
+    gaps = missing_owner_vars
+    check(:build, "Your name and email", gaps.empty?,
+          hint: "Ask Claude to set them up. Your email is how you sign in, and it's stamped on your work.")
+  end
+
+  def mailgun_check
+    gaps = missing(MAILGUN_VARS)
+    ok = gaps.empty? && @mailgun.call(@env["MAILGUN_API_KEY"], @env["MAILGUN_DOMAIN"])
+    hint = gaps.any? ? "Set #{gaps.join(", ")} in .env." : "Mailgun rejected the key or domain in .env. Check them in your Mailgun dashboard."
+    check(:build, "Email sending works (Mailgun)", ok, hint: hint)
+  end
+
+  def railway_check
+    _, ok = run("railway whoami")
+    check(:deploy, "Railway CLI logged in", ok, hint: "Run ./camp connect railway. Claude takes it from there.")
+  end
+
+  def deploy_env_check
+    gaps = missing(DEPLOY_VARS)
+    hint = "Not set in .env: #{gaps.join(", ")}."
+    hint += " Ask Claude to generate SECRET_KEY_BASE." if gaps.include?("SECRET_KEY_BASE")
+    check(:deploy, "Required env vars set", gaps.empty?, hint: hint)
+  end
+
+  def honeybadger_check
+    check(:deploy, "Honeybadger (recommended)", set?("HONEYBADGER_API_KEY"), required: false,
+          hint: "Set HONEYBADGER_API_KEY in .env to see production errors.")
+  end
+
+  def github_check
+    _, ok = run("gh auth status")
+    check(:deploy, "GitHub (recommended)", ok, required: false,
+          hint: "Backs up your code. Not needed to deploy. Ask Claude to connect it.")
+  end
+end

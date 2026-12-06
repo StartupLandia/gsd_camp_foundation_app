@@ -27,14 +27,14 @@ Is port 3000 already in use? Open `.env` and set `APP_PORT=3001`.
 
 ## Editing `.env`
 
-`./camp` creates `.env` from `.env.example` the first time you run it. Your project folder is shared between your computer and the camp, so you can edit `.env` two ways:
+`./camp` creates `.env` from `seed/.env.seed` the first time you run it. Your project folder is shared between your computer and the camp, so you can edit `.env` two ways:
 
 - **On your computer:** open `.env` in any editor (BBEdit, TextEdit, VS Code) and save.
 - **In the camp:** run `nano .env`. Save with `Ctrl+O` then Enter, exit with `Ctrl+X`.
 
 Changes take effect when you re-enter: type `exit` to leave the camp, then run `./camp` again.
 
-Sign in as `demo@example.com`. In development the sign-in email lands in the local inbox at http://localhost:3000/letter_opener.
+Sign up with your own email at http://localhost:3000. The sign-in link arrives in your real inbox (Mailgun must be set up first: `./camp status`).
 
 ## Why Claude runs in the container
 
@@ -69,7 +69,7 @@ The test of whether you're documenting enough: **could an AI rebuild your last 6
 
 ## Mail
 
-- **Development:** with no Mailgun key, mail goes to the local inbox at `/letter_opener`. Put `MAILGUN_API_KEY` and `MAILGUN_DOMAIN` in `.env` to send real mail.
+- **Development:** real email through Mailgun, same as production. Put `MAILGUN_API_KEY`, `MAILGUN_DOMAIN` and `MAIL_FROM` in `.env`. On a Mailgun sandbox, your email must be an authorized recipient (see `api_accounts.md`).
 - **Tests:** mail is never sent; tests check `ActionMailer::Base.deliveries`.
 - **Production:** Mailgun.
 

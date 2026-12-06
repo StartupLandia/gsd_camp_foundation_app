@@ -56,3 +56,27 @@
 **Fast wins:** volume-ownership and Claude-state bugs found and fixed in minutes from one pasted error.
 
 **Quotable:** "i want stacks in better shape when they get to me"
+
+---
+
+## 2026-12-06 — Camp status, connect, no fake inbox
+
+**Shipped (1 line):** optional setup reads optional; pre-open-source review (history clean); letter_opener gone, dev mail is real Mailgun.
+
+**Decisions & why:**
+- Optional items listed after ✅, never ⚠️: a beginner treats every warning as a blocker.
+- No history rewrite: full secret scan clean, commits use the noreply email.
+- letter_opener removed outright, not just hidden: "catch and reroute" is a concept beginners shouldn't need.
+- Dev raises on mail failure: a broken Mailgun setup must be loud.
+
+**Method / reach-for:** two Claudes (host + camp), host reviews camp's diff; red-green on `brief`; `git log -p --all` secret grep before open sourcing; `docker volume ls` to answer where state lives.
+
+**Friction:** silent image rebuild looked like a hung `./camp`. Camp Claude left key files untracked. Terminal wouldn't scroll back: had to re-summarize short.
+
+**Human steer:**
+- Claude listed letter_opener cleanup as doc drift → "get rid of letter opener completely" → tool, route, seed user and fallback removed, not reworded.
+- Status nagged about Honeybadger → "should have optional feedback" → required vs optional split.
+
+**Fast wins:** full pre-release review and secret scan in minutes.
+
+**Quotable:** "a confusing tool to anyone who doesn't understand catch and reroute the request"

@@ -4,13 +4,42 @@
 #   ./camp          start everything, enter the camp (same as ./camp shell)
 #   ./camp claude   start everything, enter the camp and open Claude Code
 #   ./camp server   start everything, run the app (http://localhost:$APP_PORT)
+#   ./camp status   is this camp ready to build and deploy?
 #   ./camp test     run the test suite
+#   ./camp connect github|railway   log in to GitHub or Railway
 #   ./camp reset    wipe and rebuild the database (keeps your code)
 #   ./camp down     stop everything
+#
+# Every command works from your computer OR from inside the camp: it enters the camp if needed.
 set -euo pipefail
 cd "$(dirname "$0")"
 
-[ -f .env ] || cp .env.example .env
+# Your settings live in one file, .env (never committed). First run: start it from the seed.
+[ -f .env ] || cp seed/.env.seed .env
+
+# Already inside the camp (Docker marks every container with /.dockerenv)? Run it here.
+if [ -f /.dockerenv ]; then
+  case "${1:-shell}" in
+    status)  exec bin/camp-status ;;
+    test)    exec bin/rails test ;;
+    server)  exec bin/dev ;;
+    claude)  exec claude ;;
+    connect)
+      case "${2:-}" in
+        github)
+          echo "Copy the code below, then open the link on your computer and paste it."
+          echo "(\"Saved in plain text\" at the end is expected: the login stays inside the camp, never in your code.)"
+          # The camp has no browser: print the link instead of failing to open one.
+          GH_BROWSER="echo Open this link on your computer:" \
+            exec gh auth login --hostname github.com --git-protocol https --web --scopes user:email ;;
+        railway) exec railway login --browserless ;;
+        *)       echo "Connect what? ./camp connect github, or ./camp connect railway"; exit 1 ;;
+      esac ;;
+    shell)   echo "You are already inside the camp." ;;
+    *)       echo "That one runs on your computer. Type exit, then run ./camp ${1}." ;;
+  esac
+  exit 0
+fi
 
 export APP_PORT="${APP_PORT:-$(grep -s '^APP_PORT=' .env | cut -d= -f2)}"
 export APP_PORT="${APP_PORT:-3000}"
@@ -20,11 +49,22 @@ if ! docker info >/dev/null 2>&1; then
   exit 1
 fi
 
+# Your name and email, read fresh from .env every time you enter, so git stamps your work
+# without a restart. (Values are passed along, never printed.)
+# `|| true`: a missing line is fine (blank value), not an error that stops the script.
+env_value() { { grep -s "^$1=" .env || true; } | head -1 | cut -d= -f2- | sed -e "s/^\"//" -e "s/\"\$//"; }
+EXEC_ENV=()
+OWNER_NAME_VALUE="$(env_value OWNER_NAME)"
+OWNER_EMAIL_VALUE="$(env_value OWNER_EMAIL)"
+[ -n "$OWNER_NAME_VALUE" ] && EXEC_ENV+=(-e "GIT_AUTHOR_NAME=$OWNER_NAME_VALUE" -e "GIT_COMMITTER_NAME=$OWNER_NAME_VALUE")
+[ -n "$OWNER_EMAIL_VALUE" ] && EXEC_ENV+=(-e "GIT_AUTHOR_EMAIL=$OWNER_EMAIL_VALUE" -e "GIT_COMMITTER_EMAIL=$OWNER_EMAIL_VALUE")
+
 up() {
+
   docker compose up -d --build --wait db >/dev/null
   docker compose up -d --build app >/dev/null
   # Volumes created before the mount points existed in the image are root-owned. Fix every start.
-  docker compose exec -T -u root app chown dev:dev /home/dev/.railway /home/dev/.claude
+  docker compose exec -T -u root app chown dev:dev /home/dev/.railway /home/dev/.claude /home/dev/.config/gh
   # Fresh volumes (first run, or after `docker compose down -v`) need gems and a database.
   if ! docker compose exec -T app bundle check >/dev/null 2>&1; then
     echo "First run: installing gems..."
@@ -37,25 +77,36 @@ up() {
 }
 
 banner() {
+  # Quoted 'ART' so the shell leaves the backslashes alone.
+  cat <<'ART'
+
+          /\              (
+         /  \            ) )
+        / /\ \          ( ( )
+       / /  \ \        (_(_)_)
+      /_/____\_\       /\/\/\/\
+ART
   cat <<MSG
 
-  You are in the camp. (Type exit to go back to your computer.)
+  You are now inside the camp. (Type exit to return to your computer.)
 
-    bin/dev           app at http://localhost:${APP_PORT}  (sign in: demo@example.com)
-                      magic links land in http://localhost:${APP_PORT}/letter_opener
-    claude            Claude Code. Start with /next-todo, end with /review-and-document
-    bin/rails test    the suite
-    railway login     deploy when you're ready (see README)
+    claude      start here. Claude does the rest, and walks you through any logins
+    exit        go back to your computer
 
 MSG
 }
 
+# macOS ships bash 3.2, where an empty array trips `set -u`; this form is safe there.
+camp_exec() { docker compose exec ${EXEC_ENV[@]+"${EXEC_ENV[@]}"} "$@"; }
+
 case "${1:-shell}" in
-  shell)  up; banner; docker compose exec app bash ;;
-  claude) up; docker compose exec app claude --dangerously-skip-permissions ;;
-  server) up; echo "http://localhost:${APP_PORT}"; docker compose exec app bin/dev ;;
-  test)   up; docker compose exec -T app bin/rails test ;;
-  reset)  up; docker compose exec -T app bin/rails db:drop db:prepare db:seed ;;
-  down)   docker compose down ;;
-  *)      sed -n '2,10p' "$0"; exit 1 ;;
+  shell)   up; banner; camp_exec -T app bin/camp-status --brief; echo; camp_exec app bash ;;
+  claude)  up; camp_exec app claude --dangerously-skip-permissions ;;
+  server)  up; echo "http://localhost:${APP_PORT}"; camp_exec app bin/dev ;;
+  status)  up; camp_exec -T app bin/camp-status ;;
+  test)    up; camp_exec -T app bin/rails test ;;
+  connect) up; camp_exec app ./camp connect "${2:-}" ;;
+  reset)   up; camp_exec -T app bin/rails db:drop db:prepare db:seed ;;
+  down)    docker compose down ;;
+  *)       sed -n "2,14p" "$0"; exit 1 ;;
 esac
