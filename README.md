@@ -56,6 +56,8 @@ Four commands run the work. Claude handles git (branches, commits, merges) and a
 /camp-finish-work     update the logs, run the tests, then commit + merge (after your yes)
 ```
 
+Forget something? `/camp-skills` prints a one-screen guide to all of it.
+
 In between, Claude builds in layers (model → controller → view → background job → agent), tests first each time.
 
 The other files:
