@@ -11,6 +11,7 @@ Then, for each item that isn't ✅, in order (build first, then deploy):
      3. Show both, ask them to confirm or correct, then write `OWNER_NAME` and `OWNER_EMAIL` into `.env` (change or add those two lines only).
      4. Tell them: this is the email they sign in with, so on a Mailgun sandbox it must be an authorized recipient.
    - **SECRET_KEY_BASE**: run `bin/rails secret` and tell the human to paste the result into `.env` themselves. Never write it into `.env` yourself, and never repeat it afterwards.
+   - **GitHub: can save your code**: if not logged in, have them run `! ./camp connect github`. If this copy points at someone else's repo, ask "Want me to create your own private GitHub repo for this app?" If yes: `git remote rename origin upstream`, then `gh repo create <app-name> --private --source . --remote origin --push`.
    - **Railway CLI logged in**: once it is, offer to link this app's Railway project (`railway link`) and, at deploy time, to copy any variable set in `.env` but missing on Railway. Check Railway by variable **name** only.
 3. Tell the human what they must do themselves: anything that needs their account or a browser login (`./camp connect railway`, `./camp connect github`, Mailgun dashboard keys). Give logins as `! ./camp connect …` so they run right here in Claude. Point at `api_accounts.md` for Mailgun gotchas.
 

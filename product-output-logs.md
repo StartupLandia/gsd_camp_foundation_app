@@ -24,9 +24,10 @@ Queue, Cache and Cable. `bin/prepare-db` sets the database up the same way in bo
 `./camp` enters "the camp" (green `camp:/app$` prompt): the Docker dev environment where Claude
 Code runs (Opus, low effort). Every `./camp …` command works from your computer or inside the
 camp. `./camp status` (and `/camp-status` in Claude) reports ready-to-build and ready-to-deploy:
-❌ required, ⚪ optional (Honeybadger, GitHub); a one-line summary prints on every entry.
+❌ required (incl. GitHub: logged in with write access to `origin`), ⚪ optional (Honeybadger); a one-line summary prints on every entry.
 `./camp connect github|railway` logs in without a browser in the camp. Claude, GitHub and
-Railway logins persist in Docker volumes. Settings live in `.env`, started from `seed/.env.seed`;
+Railway logins persist in Docker volumes. In the camp, git pushes over HTTPS with the `gh` login, even
+for `git@github.com:` remotes (the camp has no SSH). Settings live in `.env`, started from `seed/.env.seed`;
 `OWNER_NAME` / `OWNER_EMAIL` stamp git commits, and Claude offers to fill them from GitHub.
 Every other `.env` value is a secret the student types; Claude never prints them.
 
@@ -167,4 +168,28 @@ line per entry.
 | `time-log.md` folded into `work-journal.md` (Time line + running total per entry) | | | ⚡ | | ❌ |
 
 `✅ 31 runs, 90 assertions, 0 failures, 0 errors, 0 skips ✅`
+
+### 2026-12-06 — Camp can push; guide
+
+**Asked:** "how could camp be ready if I can't push?" (`git push` failed in the camp: SSH remote,
+no SSH). Also a one-screen guide to everything a student needs.
+
+**Done:** git in the camp rewrites `git@github.com:` to HTTPS and uses the `gh` login. The GitHub
+status check is now required and checks write access to `origin`, so a student's clone of the
+instructor repo shows "not yours" with a fix; `/camp-status` offers to create their own private repo
+(`upstream` kept). `/camp-skills` guide (committed separately, logged here). Student repo strategy
+(fork vs template vs private copy, license) discussed, not decided.
+
+**Approx. tokens:** ~40k
+
+#### Changes
+
+| Description | 🔧 | 🐛 | ⚡ | 🔒 | ❌ |
+|---|:---:|:---:|:---:|:---:|:---:|
+| `git push` works in the camp for SSH-style remotes (HTTPS + gh login) | | 🐛 | | | |
+| Status: GitHub required, passes only with write access to `origin` | 🔧 | 🐛 | | | |
+| `/camp-status` offers to create the student's own private repo, keeps `upstream` | 🔧 | | | | |
+| `/camp-skills`: one-screen guide (Claude commands first, `/camp-status` at top) | 🔧 | | | | |
+
+`✅ 35 runs, 96 assertions, 0 failures, 0 errors, 0 skips ✅`
 

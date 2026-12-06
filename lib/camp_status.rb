@@ -148,9 +148,15 @@ class CampStatus
           hint: "Set HONEYBADGER_API_KEY in .env to see production errors.")
   end
 
+  # Saving your code means pushing to origin, so: logged in, and allowed to write to origin.
   def github_check
-    _, ok = run("gh auth status")
-    check(:deploy, "GitHub (recommended)", ok, required: false,
-          hint: "Backs up your code. Not needed to deploy. Ask Claude to connect it.")
+    _, logged_in = run("gh auth status")
+    permission, has_origin = run("gh repo view --json viewerPermission --jq .viewerPermission")
+    can_write = has_origin && %w[ADMIN MAINTAIN WRITE].include?(permission.strip)
+    hint =
+      if !logged_in then "Run ./camp connect github."
+      elsif !can_write then "This copy points at a GitHub repo that isn't yours. Ask Claude to create your own repo and switch to it."
+      end
+    check(:deploy, "GitHub: can save your code", logged_in && can_write, hint: hint)
   end
 end

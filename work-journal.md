@@ -114,3 +114,30 @@
 **Fast wins:** a whole workflow redesign specified and wired in ~20 minutes.
 
 **Quotable:** "1000 commits an hour is hard to think about when human needs to intervene"
+
+---
+
+## 2026-12-06 — Camp can push; guide
+
+**Time:** 14:39–14:58 (0h 19m) · running total 5h 35m + the 2026-12-04 session
+
+**Shipped (1 line):** push works from the camp; status requires real write access; `/camp-skills` guide.
+
+**Decisions & why:**
+- Rewrite SSH remotes to HTTPS in the camp instead of installing SSH: one login (gh), no keys.
+- GitHub check tests write access to `origin`, not just login: "logged in" said ready while push was impossible.
+- Guide uses aligned code blocks, not tables: terminal tables render too tall.
+- Student repo strategy left open: fork can't be private; template is the likely answer; human wants to think.
+
+**Method / reach-for:** pasted terminal session as the bug report; red-green on the status check; `git push --dry-run` to verify without pushing; offered a fresh-clone test instead of `down -v`.
+
+**Friction:** status said ✅ while push failed. Committed `/camp-skills` without logging it.
+
+**Human steer:**
+- Status was green with push broken → "how could camp be ready if I can't push?" → GitHub became required and checks write access.
+- Claude planned fork-first → "they must be able to" go closed source → private copy / template path, license question surfaced.
+- Guide ordering → "camp-status first, you need it green before you can work."
+
+**Fast wins:** SSH-less push fixed with two git config env vars.
+
+**Quotable:** "how could camp be ready if I can't push?"

@@ -15,7 +15,7 @@ class CampStatusTest < ActiveSupport::TestCase
   # Every command succeeds unless listed in `failing`.
   # Claude reports logged in unless `outputs` overrides it.
   def shell(failing: [], outputs: {})
-    outputs = { "claude auth status" => '{"loggedIn": true}' }.merge(outputs)
+    outputs = { "claude auth status" => '{"loggedIn": true}', "gh repo view" => "WRITE" }.merge(outputs)
     ->(cmd) {
       key = outputs.keys.find { |k| cmd.start_with?(k) }
       out = key ? outputs[key] : ""
@@ -94,12 +94,32 @@ class CampStatusTest < ActiveSupport::TestCase
     assert_not check(s, "Claude Code logged in").ok?
   end
 
-  test "honeybadger and github are recommended: failing them is not a required failure" do
-    s = status(env: FULL_ENV.sub("HONEYBADGER_API_KEY=hb-fake", "HONEYBADGER_API_KEY="),
-               shell: shell(failing: [ "gh auth status" ]))
+  test "honeybadger is recommended: failing it is not a required failure" do
+    s = status(env: FULL_ENV.sub("HONEYBADGER_API_KEY=hb-fake", "HONEYBADGER_API_KEY="))
     assert_not check(s, "Honeybadger (recommended)").ok?
-    assert_not check(s, "GitHub (recommended)").ok?
     assert_not s.required_failures?
+  end
+
+  test "github: logged in with write access to origin passes" do
+    assert check(status, "GitHub: can save your code").ok?
+  end
+
+  test "github: not logged in is a required failure" do
+    s = status(shell: shell(failing: [ "gh auth status" ]))
+    assert_not check(s, "GitHub: can save your code").ok?
+    assert s.required_failures?
+  end
+
+  test "github: origin is someone else's repo (read only) fails and says to make your own" do
+    s = status(shell: shell(outputs: { "gh repo view" => "READ" }))
+    c = check(s, "GitHub: can save your code")
+    assert_not c.ok?
+    assert_match(/your own/i, c.hint)
+  end
+
+  test "github: no origin at all fails" do
+    s = status(shell: shell(failing: [ "gh repo view" ]))
+    assert_not check(s, "GitHub: can save your code").ok?
   end
 
   test "tools check fails when gems are missing" do

@@ -34,9 +34,12 @@ services:
       GIT_COMMITTER_NAME: ${OWNER_NAME:-}
       GIT_COMMITTER_EMAIL: ${OWNER_EMAIL:-}
       # git push over HTTPS uses your gh login (gh auth login), no SSH key needed
-      GIT_CONFIG_COUNT: 1
+      # The camp has no SSH: git@github.com: remotes (cloned with SSH on your computer) go over HTTPS too.
+      GIT_CONFIG_COUNT: 2
       GIT_CONFIG_KEY_0: credential.https://github.com.helper
       GIT_CONFIG_VALUE_0: "!gh auth git-credential"
+      GIT_CONFIG_KEY_1: url.https://github.com/.insteadOf
+      GIT_CONFIG_VALUE_1: "git@github.com:"
     ports:
       - "${APP_PORT:-3000}:3000"
     volumes:
