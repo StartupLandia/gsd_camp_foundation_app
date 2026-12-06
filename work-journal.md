@@ -167,3 +167,27 @@
 **Fast wins:** first-run crash found, reproduced, fixed and hardened in 16 minutes.
 
 **Quotable:** "is there a way to set it without seeing it? would be very useful"
+
+---
+
+## 2026-12-06 — Camp status as a table
+
+**Time:** 15:14–15:18 (0h 04m) · running total 5h 55m + the 2026-12-04 session
+
+**Shipped (1 line):** status summary is a table; checks named as states.
+
+**Decisions & why:**
+- Plain icon lines, not a boxed table: it's printed by a script in a terminal, boxes add height.
+- Labels as states ("authenticated", "set"): each line reads true or false at a glance.
+
+**Method / reach-for:** renamed labels in tests first, red, then code; previewed the real output in the camp.
+
+**Friction:** none.
+
+**Human steer:**
+- Summary was one long sentence → "would be nice to see this as a table with icons" → scannable to-do list for beginners.
+- "Claude Code logged in" → "Claude Code Authenticated" → state-style names for every check.
+
+**Fast wins:** UI rename across code, tests and docs in four minutes.
+
+**Quotable:** none

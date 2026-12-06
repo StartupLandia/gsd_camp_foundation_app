@@ -5,14 +5,14 @@ Then, for each item that isn't ✅, in order (build first, then deploy):
 1. Say in one plain sentence what's missing and why it matters. No jargon: the human may not be a developer (see `working-principles.md`).
 2. Do the parts that are Claude's job, after a one-line heads-up:
    - **Tools ready**: run `bundle install` or `bin/rails db:migrate` as the hint says.
-   - **Your name and email**: don't send the human to edit `.env`. Ask "Want me to set these up now?" If yes:
+   - **Your name and email set**: don't send the human to edit `.env`. Ask "Want me to set these up now?" If yes:
      1. If `gh auth status` fails, have them run `! ./camp connect github`. (If they'd rather not, just ask for their name and email.)
      2. Read them from GitHub: `gh api user --jq '.name'` and `gh api user/emails --jq '.[] | select(.primary) | .email'`.
      3. Show both, ask them to confirm or correct, then write `OWNER_NAME` and `OWNER_EMAIL` into `.env` (change or add those two lines only).
      4. Tell them: this is the email they sign in with, so on a Mailgun sandbox it must be an authorized recipient.
    - **SECRET_KEY_BASE**: `./camp` generates it into `.env` itself (`bin/camp-fill-secret`). If it's missing, run `bin/camp-fill-secret`; it prints nothing. Never generate it any other way and never show it.
-   - **GitHub: can save your code**: if not logged in, have them run `! ./camp connect github`. If this copy points at someone else's repo, ask "Want me to create your own private GitHub repo for this app?" If yes: `git remote rename origin upstream`, then `gh repo create <app-name> --private --source . --remote origin --push`.
-   - **Railway CLI logged in**: once it is, offer to link this app's Railway project (`railway link`) and, at deploy time, to copy any variable set in `.env` but missing on Railway. Check Railway by variable **name** only.
+   - **GitHub authenticated, can push**: if not logged in, have them run `! ./camp connect github`. If this copy points at someone else's repo, ask "Want me to create your own private GitHub repo for this app?" If yes: `git remote rename origin upstream`, then `gh repo create <app-name> --private --source . --remote origin --push`.
+   - **Railway authenticated**: once it is, offer to link this app's Railway project (`railway link`) and, at deploy time, to copy any variable set in `.env` but missing on Railway. Check Railway by variable **name** only.
 3. Tell the human what they must do themselves: anything that needs their account or a browser login (`./camp connect railway`, `./camp connect github`, Mailgun dashboard keys). Give logins as `! ./camp connect …` so they run right here in Claude. Point at `api_accounts.md` for Mailgun gotchas.
 
 Rules:

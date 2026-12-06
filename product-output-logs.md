@@ -24,7 +24,8 @@ Queue, Cache and Cable. `bin/prepare-db` sets the database up the same way in bo
 `./camp` enters "the camp" (green `camp:/app$` prompt): the Docker dev environment where Claude
 Code runs (Opus, low effort). Every `./camp …` command works from your computer or inside the
 camp. `./camp status` (and `/camp-status` in Claude) reports ready-to-build and ready-to-deploy:
-❌ required (incl. GitHub: logged in with write access to `origin`), ⚪ optional (Honeybadger); a one-line summary prints on every entry.
+❌ required (incl. GitHub: authenticated with write access to `origin`), ⚪ optional (Honeybadger);
+every camp entry prints the checks as a table, one line each, plus a verdict line.
 `./camp connect github|railway` logs in without a browser in the camp. Claude, GitHub and
 Railway logins persist in Docker volumes. In the camp, git pushes over HTTPS with the `gh` login, even
 for `git@github.com:` remotes (the camp has no SSH). Settings live in `.env`, started from `seed/.env.seed`;
@@ -216,4 +217,25 @@ also surfaced: private repo HTTPS clone needs a token (input for the repo strate
 | Secret no longer passes through Claude (hints, `/camp-status`, README, CLAUDE.md) | | | | 🔒 | |
 
 `✅ 40 runs, 113 assertions, 0 failures, 0 errors, 0 skips ✅`
+
+### 2026-12-06 — Camp status as a table
+
+**Asked:** show the entry summary as a table with status icons; "Claude Code logged in" reads
+oddly, name checks as states ("Claude Code authenticated").
+
+**Done:** entry summary lists every check, one line each, icon first, then "✅ Camp ready." or
+"Fix ❌ with Claude". Checks renamed as states (Claude Code authenticated, Railway authenticated,
+GitHub authenticated, can push, Your name and email set, Honeybadger (optional)); `./camp status`
+and `/camp-status` use the same names.
+
+**Approx. tokens:** ~15k
+
+#### Changes
+
+| Description | 🔧 | 🐛 | ⚡ | 🔒 | ❌ |
+|---|:---:|:---:|:---:|:---:|:---:|
+| Camp entry shows status as a table: one check per line, ✅ / ❌ / ⚪ | 🔧 | | | | |
+| Checks named as states ("Claude Code authenticated") across status and `/camp-status` | | | ⚡ | | |
+
+`✅ 40 runs, 112 assertions, 0 failures, 0 errors, 0 skips ✅`
 

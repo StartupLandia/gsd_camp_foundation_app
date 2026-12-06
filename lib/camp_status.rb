@@ -62,7 +62,7 @@ class CampStatus
     { build: "Build: ready to build", deploy: "Deploy: ready to ship" }.each do |group, title|
       lines << title
       checks.select { |c| c.group == group }.each do |c|
-        lines << "  #{c.ok? ? "✅" : (c.required ? "❌" : "⚪")} #{c.label}"
+        lines << "  #{icon(c)} #{c.label}"
         lines << "     #{c.hint}" if !c.ok? && c.hint
       end
       lines << ""
@@ -71,12 +71,11 @@ class CampStatus
     lines.join("\n")
   end
 
+  # Shown every time you enter the camp: every check, one line each, icon first.
   def brief
-    names = ->(list) { list.map { |c| c.label.sub(/ \(.*\)\z/, "") }.join(", ") }
-    required, optional = checks.reject(&:ok?).partition(&:required)
-    optional_note = optional.any? ? " Optional: #{names.(optional)}." : ""
-    return "✅ Camp ready: build and deploy are all set up.#{optional_note}" if required.empty?
-    "⚠️  Not set up yet: #{names.(required)}.#{optional_note} Run ./camp status for details, or ask Claude (/camp-status)."
+    lines = [ "Camp setup" ] + checks.map { |c| "  #{icon(c)} #{c.label}" } + [ "" ]
+    lines << (required_failures? ? "Fix ❌ with Claude: ./camp claude, then /camp-status." : "✅ Camp ready.")
+    lines.join("\n")
   end
 
   private
@@ -89,6 +88,8 @@ class CampStatus
       env[name.strip] = value.strip.delete_prefix('"').delete_suffix('"')
     end
   end
+
+  def icon(c) = c.ok? ? "✅" : (c.required ? "❌" : "⚪")
 
   def set?(name) = !@env[name].to_s.empty?
 
@@ -115,12 +116,12 @@ class CampStatus
   def claude_check
     out, = run("claude auth status")
     logged_in = (JSON.parse(out)["loggedIn"] rescue false)
-    check(:build, "Claude Code logged in", logged_in == true, hint: "Run claude, then /login.")
+    check(:build, "Claude Code authenticated", logged_in == true, hint: "Run claude, then /login.")
   end
 
   def owner_check
     gaps = missing_owner_vars
-    check(:build, "Your name and email", gaps.empty?,
+    check(:build, "Your name and email set", gaps.empty?,
           hint: "Ask Claude to set them up. Your email is how you sign in, and it's stamped on your work.")
   end
 
@@ -133,7 +134,7 @@ class CampStatus
 
   def railway_check
     _, ok = run("railway whoami")
-    check(:deploy, "Railway CLI logged in", ok, hint: "Run ./camp connect railway. Claude takes it from there.")
+    check(:deploy, "Railway authenticated", ok, hint: "Run ./camp connect railway. Claude takes it from there.")
   end
 
   def deploy_env_check
@@ -144,7 +145,7 @@ class CampStatus
   end
 
   def honeybadger_check
-    check(:deploy, "Honeybadger (recommended)", set?("HONEYBADGER_API_KEY"), required: false,
+    check(:deploy, "Honeybadger (optional)", set?("HONEYBADGER_API_KEY"), required: false,
           hint: "Set HONEYBADGER_API_KEY in .env to see production errors.")
   end
 
@@ -157,6 +158,6 @@ class CampStatus
       if !logged_in then "Run ./camp connect github."
       elsif !can_write then "This copy points at a GitHub repo that isn't yours. Ask Claude to create your own repo and switch to it."
       end
-    check(:deploy, "GitHub: can save your code", logged_in && can_write, hint: hint)
+    check(:deploy, "GitHub authenticated, can push", logged_in && can_write, hint: hint)
   end
 end

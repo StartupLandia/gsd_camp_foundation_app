@@ -47,13 +47,13 @@ class CampStatusTest < ActiveSupport::TestCase
 
   test "missing owner email fails the owner check and is a required failure" do
     s = status(env: FULL_ENV.sub("OWNER_EMAIL=pat@example.com", "OWNER_EMAIL="))
-    assert_not check(s, "Your name and email").ok?
+    assert_not check(s, "Your name and email set").ok?
     assert s.required_failures?
   end
 
   test "missing env file counts as nothing set" do
     s = CampStatus.new(env_file: "/nonexistent/.env", shell: shell, mailgun: ->(*) { true })
-    assert_not check(s, "Your name and email").ok?
+    assert_not check(s, "Your name and email set").ok?
     assert_not check(s, "Required env vars set").ok?
   end
 
@@ -85,41 +85,41 @@ class CampStatusTest < ActiveSupport::TestCase
 
   test "railway not logged in is a required failure" do
     s = status(shell: shell(failing: [ "railway whoami" ]))
-    assert_not check(s, "Railway CLI logged in").ok?
+    assert_not check(s, "Railway authenticated").ok?
     assert s.required_failures?
   end
 
   test "claude not logged in fails" do
     s = status(shell: shell(outputs: { "claude auth status" => '{"loggedIn": false}' }))
-    assert_not check(s, "Claude Code logged in").ok?
+    assert_not check(s, "Claude Code authenticated").ok?
   end
 
   test "honeybadger is recommended: failing it is not a required failure" do
     s = status(env: FULL_ENV.sub("HONEYBADGER_API_KEY=hb-fake", "HONEYBADGER_API_KEY="))
-    assert_not check(s, "Honeybadger (recommended)").ok?
+    assert_not check(s, "Honeybadger (optional)").ok?
     assert_not s.required_failures?
   end
 
   test "github: logged in with write access to origin passes" do
-    assert check(status, "GitHub: can save your code").ok?
+    assert check(status, "GitHub authenticated, can push").ok?
   end
 
   test "github: not logged in is a required failure" do
     s = status(shell: shell(failing: [ "gh auth status" ]))
-    assert_not check(s, "GitHub: can save your code").ok?
+    assert_not check(s, "GitHub authenticated, can push").ok?
     assert s.required_failures?
   end
 
   test "github: origin is someone else's repo (read only) fails and says to make your own" do
     s = status(shell: shell(outputs: { "gh repo view" => "READ" }))
-    c = check(s, "GitHub: can save your code")
+    c = check(s, "GitHub authenticated, can push")
     assert_not c.ok?
     assert_match(/your own/i, c.hint)
   end
 
   test "github: no origin at all fails" do
     s = status(shell: shell(failing: [ "gh repo view" ]))
-    assert_not check(s, "GitHub: can save your code").ok?
+    assert_not check(s, "GitHub authenticated, can push").ok?
   end
 
   test "tools check fails when gems are missing" do
@@ -132,12 +132,18 @@ class CampStatusTest < ActiveSupport::TestCase
     assert_not check(s, "Tools ready").ok?
   end
 
-  test "brief is one line naming what isn't set up yet" do
-    s = status(env: FULL_ENV.sub("MAILGUN_API_KEY=key-fake", "MAILGUN_API_KEY="),
-               shell: shell(failing: [ "railway whoami" ]))
-    assert_equal 1, s.brief.lines.count
-    assert_match(/Email sending/, s.brief)
-    assert_match(/Railway/, s.brief)
+  test "brief is a table: one line per check, icon first" do
+    s = status(shell: shell(failing: [ "railway whoami" ]))
+    lines = s.brief.lines.map(&:strip)
+    assert_includes lines, "✅ Claude Code authenticated"
+    assert_includes lines, "❌ Railway authenticated"
+    assert_includes lines, "✅ GitHub authenticated, can push"
+  end
+
+  test "brief: missing required items point to /camp-status" do
+    s = status(shell: shell(failing: [ "railway whoami" ]))
+    assert_match(%r{/camp-status}, s.brief)
+    assert_no_match(/Camp ready/, s.brief)
   end
 
 test "missing_owner_vars lists blank owner vars" do
@@ -146,19 +152,10 @@ test "missing_owner_vars lists blank owner vars" do
   assert_equal [ "OWNER_NAME" ], s.missing_owner_vars
 end
 
-  test "brief: only recommended items missing still reads ready, lists them as optional" do
+  test "brief: optional items missing show a white circle and the camp is still ready" do
     s = status(env: FULL_ENV.sub("HONEYBADGER_API_KEY=hb-fake", "HONEYBADGER_API_KEY="))
-    assert s.brief.start_with?("✅")
-    assert_no_match(/⚠️/, s.brief)
-    assert_match(/Optional: Honeybadger/, s.brief)
-  end
-
-  test "brief: required gaps warn, recommended gaps stay optional" do
-    s = status(env: FULL_ENV.sub("HONEYBADGER_API_KEY=hb-fake", "HONEYBADGER_API_KEY="),
-               shell: shell(failing: [ "railway whoami" ]))
-    assert_equal 1, s.brief.lines.count
-    assert_match(/⚠️  Not set up yet: Railway CLI logged in\./, s.brief)
-    assert_match(/Optional: Honeybadger/, s.brief)
+    assert_includes s.brief.lines.map(&:strip), "⚪ Honeybadger (optional)"
+    assert_match(/Camp ready/, s.brief)
   end
 
   test "brief when everything is ready" do
