@@ -139,7 +139,7 @@ class CampStatus
   def deploy_env_check
     gaps = missing(DEPLOY_VARS)
     hint = "Not set in .env: #{gaps.join(", ")}."
-    hint += " Ask Claude to generate SECRET_KEY_BASE." if gaps.include?("SECRET_KEY_BASE")
+    hint += " Run ./camp once to generate SECRET_KEY_BASE." if gaps.include?("SECRET_KEY_BASE")
     check(:deploy, "Required env vars set", gaps.empty?, hint: hint)
   end
 

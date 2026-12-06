@@ -141,3 +141,29 @@
 **Fast wins:** SSH-less push fixed with two git config env vars.
 
 **Quotable:** "how could camp be ready if I can't push?"
+
+---
+
+## 2026-12-06 — Secret key base, generated unseen
+
+**Time:** 14:58–15:14 (0h 16m) · running total 5h 51m + the 2026-12-04 session
+
+**Shipped (1 line):** first fresh-clone bug fixed; `SECRET_KEY_BASE` generated into `.env` unseen.
+
+**Decisions & why:**
+- Generate in `./camp`, not by Claude: no secret in any transcript, nothing for the student to do.
+- Never replace an existing secret: rotating it signs everyone out.
+- Keep a blank-is-unset guard too: covers hand-blanked values.
+- Test the script, not `camp`: `camp` needs Docker; the script is testable alone.
+
+**Method / reach-for:** fresh clone as the student test; reproduced the exact error red before fixing; `docker compose run` to test without fighting camp-test for port 3000; verified the Mac's openssl/awk without printing the secret.
+
+**Friction:** private repo blocked the HTTPS clone (token needed); the main camp was down while camp-test held the port.
+
+**Human steer:**
+- Claude recommended a throwaway clone → "if we are good, the test is trustable" → in-place rebuild accepted as the real test.
+- Claude's fix only made blank safe → "is there a way to set it without seeing it?" → generation moved into `./camp`, secret out of Claude's hands entirely.
+
+**Fast wins:** first-run crash found, reproduced, fixed and hardened in 16 minutes.
+
+**Quotable:** "is there a way to set it without seeing it? would be very useful"

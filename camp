@@ -16,6 +16,8 @@ cd "$(dirname "$0")"
 
 # Your settings live in one file, .env (never committed). First run: start it from the seed.
 [ -f .env ] || cp seed/.env.seed .env
+# Production secret: generated into .env when blank, never shown to anyone.
+bin/camp-fill-secret .env
 
 # Already inside the camp (Docker marks every container with /.dockerenv)? Run it here.
 if [ -f /.dockerenv ]; then

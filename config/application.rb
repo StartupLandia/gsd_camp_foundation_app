@@ -1,5 +1,9 @@
 require_relative "boot"
 
+# A blank SECRET_KEY_BASE (e.g. `SECRET_KEY_BASE=` in .env) counts as unset, so development
+# falls back to its own generated secret. Production still refuses to boot without a real one.
+ENV.delete("SECRET_KEY_BASE") if ENV["SECRET_KEY_BASE"].to_s.strip.empty?
+
 require "rails/all"
 
 # Require the gems listed in Gemfile, including any gems

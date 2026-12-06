@@ -29,7 +29,8 @@ camp. `./camp status` (and `/camp-status` in Claude) reports ready-to-build and 
 Railway logins persist in Docker volumes. In the camp, git pushes over HTTPS with the `gh` login, even
 for `git@github.com:` remotes (the camp has no SSH). Settings live in `.env`, started from `seed/.env.seed`;
 `OWNER_NAME` / `OWNER_EMAIL` stamp git commits, and Claude offers to fill them from GitHub.
-Every other `.env` value is a secret the student types; Claude never prints them.
+`SECRET_KEY_BASE` is generated into `.env` by `./camp` when blank, unseen; a blank value never
+crashes dev. Every other `.env` value is a secret the student types; Claude never prints them.
 
 Work runs through four Claude commands: `/camp-start-work` (agree it, write it into `scope.md`,
 pick a branch), `/camp-continue-work`, `/camp-review-work` (senior-level subagent review) and
@@ -192,4 +193,27 @@ instructor repo shows "not yours" with a fix; `/camp-status` offers to create th
 | `/camp-skills`: one-screen guide (Claude commands first, `/camp-status` at top) | 🔧 | | | | |
 
 `✅ 35 runs, 96 assertions, 0 failures, 0 errors, 0 skips ✅`
+
+### 2026-12-06 — Secret key base, generated unseen
+
+**Asked:** first fresh-clone test crashed: `secret_key_base ... got: ""` on `db:prepare`. Then: "is
+there a way to set it without seeing it?"
+
+**Done:** `bin/camp-fill-secret` writes a random secret into a blank or missing `SECRET_KEY_BASE`
+(prints nothing, never replaces a value); `./camp` runs it on every start. A blank
+`SECRET_KEY_BASE` now counts as unset, so dev boots; production still requires a real one. Hints,
+`/camp-status`, README and CLAUDE.md no longer route the secret through Claude. Fresh-clone test
+also surfaced: private repo HTTPS clone needs a token (input for the repo strategy decision).
+
+**Approx. tokens:** ~30k
+
+#### Changes
+
+| Description | 🔧 | 🐛 | ⚡ | 🔒 | ❌ |
+|---|:---:|:---:|:---:|:---:|:---:|
+| Fresh `.env` crashed first run: blank `SECRET_KEY_BASE` now counts as unset | | 🐛 | | | |
+| `./camp` generates `SECRET_KEY_BASE` into `.env`, never shown (`bin/camp-fill-secret`) | 🔧 | | | 🔒 | |
+| Secret no longer passes through Claude (hints, `/camp-status`, README, CLAUDE.md) | | | | 🔒 | |
+
+`✅ 40 runs, 113 assertions, 0 failures, 0 errors, 0 skips ✅`
 

@@ -81,7 +81,7 @@ The `Dockerfile` (not `Dockerfile.dev`) is what Railway builds.
 1. In Railway, create a project, add **Postgres**, then add a service from this GitHub repo.
 2. On the app service, set these variables:
    - `DATABASE_URL` = `${{Postgres.DATABASE_URL}}`
-   - `SECRET_KEY_BASE`: run `bin/rails secret` in the camp and paste the output into `.env`
+   - `SECRET_KEY_BASE`: copy it from your `.env` (`./camp` generated it there for you on first run)
    - `SOLID_QUEUE_IN_PUMA` = `1` (background jobs run inside the web process)
    - `APP_HOST`: only for a custom domain. Magic links use the Railway domain automatically once you generate it (step 3)
    - `MAILGUN_API_KEY`, `MAILGUN_DOMAIN`, `MAIL_FROM`
