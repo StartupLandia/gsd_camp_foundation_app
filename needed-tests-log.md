@@ -8,3 +8,5 @@ Format: `- [ ] Description of what to test — YYYY-MM-DD`
 ## Application/DB
 
 ## Integration
+
+- [ ] `./camp leave` closes the camp shell; `./camp enter` inside the camp says already inside (verified by hand; shell behavior, not in the suite) — 2026-12-06

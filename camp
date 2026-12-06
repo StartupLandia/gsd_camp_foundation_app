@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # GSD Camp Foundation App: the whole workflow, one command. Only requirement: Docker.
 #
-#   ./camp          start everything, enter the camp (same as ./camp shell)
+#   ./camp enter    start everything, enter the camp (same as plain ./camp)
+#   ./camp leave    leave the camp, back to your computer (same as exit)
 #   ./camp claude   start everything, enter the camp and open Claude Code
 #   ./camp server   start everything, run the app (http://localhost:$APP_PORT)
 #   ./camp status   is this camp ready to build and deploy?
@@ -37,7 +38,10 @@ if [ -f /.dockerenv ]; then
         railway) exec railway login --browserless ;;
         *)       echo "Connect what? ./camp connect github, or ./camp connect railway"; exit 1 ;;
       esac ;;
-    shell)   echo "You are already inside the camp." ;;
+    shell|enter) echo "You are already inside the camp." ;;
+    leave)
+      # A program can't make its parent shell exit, but it can close it: end the camp shell that ran us.
+      if [ "$(cat "/proc/$PPID/comm" 2>/dev/null)" = "bash" ]; then kill -HUP "$PPID"; else echo "Type exit to leave the camp."; fi ;;
     *)       echo "That one runs on your computer. Type exit, then run ./camp ${1}." ;;
   esac
   exit 0
@@ -90,10 +94,10 @@ banner() {
 ART
   cat <<MSG
 
-  You are now inside the camp. (Type exit to return to your computer.)
+  You are now inside the camp.
 
-    claude      start here. Claude does the rest, and walks you through any logins
-    exit        go back to your computer
+    claude         start here: Claude walks you through the rest
+    ./camp leave   go back to your computer (or type exit)
 
 MSG
 }
@@ -102,13 +106,14 @@ MSG
 camp_exec() { docker compose exec ${EXEC_ENV[@]+"${EXEC_ENV[@]}"} "$@"; }
 
 case "${1:-shell}" in
-  shell)   up; banner; camp_exec -T app bin/camp-status --brief; echo; camp_exec app bash ;;
+  shell|enter) up; banner; camp_exec -T app bin/camp-status --brief; echo; camp_exec app bash ;;
   claude)  up; camp_exec app claude --dangerously-skip-permissions ;;
   server)  up; echo "http://localhost:${APP_PORT}"; camp_exec app bin/dev ;;
   status)  up; camp_exec -T app bin/camp-status ;;
   test)    up; camp_exec -T app bin/rails test ;;
   connect) up; camp_exec app ./camp connect "${2:-}" ;;
   reset)   up; camp_exec -T app bin/rails db:drop db:prepare db:seed ;;
+  leave)   echo "You are already on your computer. (./camp enter goes into the camp.)" ;;
   down)    docker compose down ;;
-  *)       sed -n "2,14p" "$0"; exit 1 ;;
+  *)       sed -n "2,15p" "$0"; exit 1 ;;
 esac

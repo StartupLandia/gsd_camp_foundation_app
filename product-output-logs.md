@@ -21,14 +21,15 @@ Queue, Cache and Cable. `bin/prepare-db` sets the database up the same way in bo
 `bin/dev` locally and the Docker entrypoint on Railway). Jobs run inside Puma when
 `SOLID_QUEUE_IN_PUMA=1`.
 
-`./camp` enters "the camp" (green `camp:/app$` prompt): the Docker dev environment where Claude
+`./camp enter` (or plain `./camp`) enters "the camp"; `./camp leave` (or `exit`) returns. The camp is (green `camp:/app$` prompt): the Docker dev environment where Claude
 Code runs (Opus, low effort). Every `./camp …` command works from your computer or inside the
 camp. `./camp status` (and `/camp-status` in Claude) reports ready-to-build and ready-to-deploy:
 ❌ required (incl. GitHub: authenticated with write access to `origin`), ⚪ optional (Honeybadger);
 every camp entry prints the checks as a table, one line each, plus a verdict line.
 `./camp connect github|railway` logs in without a browser in the camp. Claude, GitHub and
 Railway logins persist in Docker volumes. In the camp, git pushes over HTTPS with the `gh` login, even
-for `git@github.com:` remotes (the camp has no SSH). Settings live in `.env`, started from `seed/.env.seed`;
+for `git@github.com:` remotes (the camp has no SSH). Settings live in `.env`, started from `seed/.env.seed`, which has two labelled sections: not
+secret (identity, domains, ports) and secrets (API keys, `SECRET_KEY_BASE`: protect, protect, protect);
 `OWNER_NAME` / `OWNER_EMAIL` stamp git commits, and Claude offers to fill them from GitHub.
 `SECRET_KEY_BASE` is generated into `.env` by `./camp` when blank, unseen; a blank value never
 crashes dev. Every other `.env` value is a secret the student types; Claude never prints them.
@@ -236,6 +237,28 @@ and `/camp-status` use the same names.
 |---|:---:|:---:|:---:|:---:|:---:|
 | Camp entry shows status as a table: one check per line, ✅ / ❌ / ⚪ | 🔧 | | | | |
 | Checks named as states ("Claude Code authenticated") across status and `/camp-status` | | | ⚡ | | |
+
+`✅ 40 runs, 112 assertions, 0 failures, 0 errors, 0 skips ✅`
+
+### 2026-12-06 — Two-section .env; enter and leave
+
+**Asked:** split the seed `.env` into non-sensitive identification and protect-at-all-costs secrets,
+readable by a human; `./camp enter` for clarity, and `./camp leave` as `exit`.
+
+**Done:** seed `.env` has two bannered sections (identity/settings vs secrets, with why they matter).
+`./camp enter` = `./camp`; `./camp leave` closes the camp shell from inside (via `/proc`, since the
+camp has no `ps`), and says you're already home on your computer. Shorter banner that fits the
+window. Guide and README list both.
+
+**Approx. tokens:** ~25k
+
+#### Changes
+
+| Description | 🔧 | 🐛 | ⚡ | 🔒 | ❌ |
+|---|:---:|:---:|:---:|:---:|:---:|
+| Seed `.env` in two labelled sections: not secret vs secrets | 🔧 | | | 🔒 | |
+| `./camp enter` and `./camp leave` (closes the camp shell, same as `exit`) | 🔧 | | | | |
+| Camp banner shortened so it no longer wraps | | 🐛 | | | |
 
 `✅ 40 runs, 112 assertions, 0 failures, 0 errors, 0 skips ✅`
 

@@ -16,7 +16,8 @@ Docker is the only thing you install. Ruby 4, Rails 8.1, Postgres 17, Claude Cod
 
 | | |
 |---|---|
-| `./camp` | enter the camp |
+| `./camp enter` | enter the camp (plain `./camp` works too) |
+| `./camp leave` | leave the camp, back to your computer (same as `exit`) |
 | `./camp claude` | enter the camp and open Claude Code |
 | `./camp server` | run the app at http://localhost:3000 |
 | `./camp test` | run the test suite |

@@ -191,3 +191,29 @@
 **Fast wins:** UI rename across code, tests and docs in four minutes.
 
 **Quotable:** none
+
+---
+
+## 2026-12-06 — Two-section .env; enter and leave
+
+**Time:** 17:21–17:37 (0h 16m) · running total 6h 11m + the 2026-12-04 session
+
+**Shipped (1 line):** seed `.env` split into not-secret and secrets; `./camp enter` / `./camp leave`.
+
+**Decisions & why:**
+- Mailgun domain and From address are "not secret": they're on every email sent.
+- Honeybadger key stays in secrets even though the browser exposes it: nobody should hand it out.
+- `leave` closes the parent shell (HUP): a child program can't make its parent exit.
+- Kept both status lines for Mailgun after the human's call: they mirror the two real tasks.
+
+**Method / reach-for:** traced `bash -x ./camp leave` in a one-off container; recognized PID 1 ignores HUP and retested with a nested shell.
+
+**Friction:** no `ps` in the camp image; first test ran the shell as PID 1, giving a false failure.
+
+**Human steer:**
+- Claude proposed collapsing duplicate ❌ lines → "it is the right detail level mirroring what actually has to happen" → kept.
+- `.env` was one flat list → two sections by sensitivity → a file a beginner can read and understand what to guard.
+
+**Fast wins:** a parent-shell exit trick built and verified in minutes.
+
+**Quotable:** "protect, protect, protect!"

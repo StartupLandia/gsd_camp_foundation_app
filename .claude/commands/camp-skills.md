@@ -18,7 +18,8 @@ First check `.claude/commands/` and `./camp`'s usage comment (top of the `camp` 
 
 **Commands you type in terminal**
 ```
-./camp                            enter the camp
+./camp enter                      enter the camp (plain ./camp works too)
+./camp leave                      leave the camp, back to your computer (or type exit)
 ./camp claude                     enter the camp and open Claude
 ./camp status                     is everything set up to build and deploy?
 ./camp connect github / railway   log in to GitHub or Railway
