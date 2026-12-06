@@ -30,6 +30,12 @@ Railway logins persist in Docker volumes. Settings live in `.env`, started from 
 `OWNER_NAME` / `OWNER_EMAIL` stamp git commits, and Claude offers to fill them from GitHub.
 Every other `.env` value is a secret the student types; Claude never prints them.
 
+Work runs through four Claude commands: `/camp-start-work` (agree it, write it into `scope.md`,
+pick a branch), `/camp-continue-work`, `/camp-review-work` (senior-level subagent review) and
+`/camp-finish-work` (docs, tests, journal, then commit + merge after one yes). Claude manages git:
+feature branches for large work, `main` for small fixes, commits sized for human review. Features
+are built in layers: model → controller → view → background job → agent.
+
 Every signed-in request is recorded as an Ahoy event (`controller#action`), server-side only;
 Turbo prefetch is off so one click is one event. Server and browser errors and performance go to
 Honeybadger when `HONEYBADGER_API_KEY` is set; Claude reads them through the Honeybadger MCP.
@@ -136,3 +142,29 @@ on failure.
 
 
 `✅ 31 runs, 90 assertions, 0 failures, 0 errors, 0 skips ✅`
+
+### 2026-12-06 — The camp work loop
+
+**Asked:** replace `/next-todo` + `/review-and-document` with a start / continue / review / finish
+loop; Claude manages branches and commits like git flow; build order model → controller → view →
+job → agent; fold the time log into the journal.
+
+**Done:** four `/camp-*` commands; CLAUDE.md gains The Work Loop, Git (feature branches vs
+`main`, review-sized commits, commit only after a yes and green tests) and Build Order. Claude may
+now commit and merge; push stays blocked. `time-log.md` merged into `work-journal.md` as a Time
+line per entry.
+
+**Approx. tokens:** ~40k
+
+#### Changes
+
+| Description | 🔧 | 🐛 | ⚡ | 🔒 | ❌ |
+|---|:---:|:---:|:---:|:---:|:---:|
+| `/camp-start-work`, `/camp-continue-work`, `/camp-review-work`, `/camp-finish-work` | 🔧 | | | | |
+| CLAUDE.md: work loop, git flow without develop, review-sized commits, build order | 🔧 | | | | |
+| Claude commits and merges after the human's yes; `git push` still blocked | 🔧 | | | | |
+| `/next-todo`, `/review-and-document`, `/session-digest` removed (folded into the loop) | | | | | ❌ |
+| `time-log.md` folded into `work-journal.md` (Time line + running total per entry) | | | ⚡ | | ❌ |
+
+`✅ 31 runs, 90 assertions, 0 failures, 0 errors, 0 skips ✅`
+

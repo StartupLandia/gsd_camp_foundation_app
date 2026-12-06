@@ -76,6 +76,15 @@ Minitest, Rails defaults, in `test/`. Fast and obvious.
 - **Controller tests**: integration-style (`ActionDispatch::IntegrationTest`). Hit the endpoint, assert status and redirect/render.
 - **System tests**: only when asked.
 
+### Build Order
+
+Build each feature in layers, each one tested and green before the next:
+
+**model → controller → view (or real-time: Turbo Streams) → background job → agent**
+
+- A layer only depends on layers before it. Don't build a view for a model that isn't tested.
+- **Agents come last.** An AI agent's work is long-running, so it runs inside background jobs: the job layer has to work first. (A single quick LLM call isn't an agent; it lives wherever it's used.)
+
 ### Red-Green-Refactor
 
 For every non-trivial change:
@@ -129,7 +138,7 @@ Two tools answer two questions: **is anyone using it?** (Ahoy) and **is it broke
 1. Pull the error from Honeybadger: message, backtrace, context, how often, since when.
 2. **Write a failing test that reproduces it** (red).
 3. Fix until green, then the full suite.
-4. Record it in the `/review-and-document` changelog as a 🐛 row, naming the Honeybadger fault.
+4. Record it in the `/camp-finish-work` changelog as a 🐛 row, naming the Honeybadger fault.
 
 Never fix a production error without first reproducing it in a test.
 
@@ -143,10 +152,28 @@ Never fix a production error without first reproducing it in a test.
 
 ## Product Logging
 
-- `product-output-logs.md`: keep "How This App Works" current every session, and add a dated changelog entry per session (see `/review-and-document`).
-- `time-log.md`: one row per session. Use the real clock (`date`), never estimates.
-- `work-journal.md`: how we worked (see `/session-digest`).
+- `product-output-logs.md`: keep "How This App Works" current every session, and add a dated changelog entry per session (see `/camp-finish-work`).
+- `work-journal.md`: one entry per session: real clock time and running total (`date`, never estimates), then how we worked (see `/camp-finish-work`).
+
+## The Work Loop
+
+```
+/camp-start-work      agree the work, write it into scope.md, pick the branch
+/camp-continue-work   back after a break: where we are, tests, next step
+/camp-review-work     senior-level review of the work in progress (subagent)
+/camp-finish-work     docs, tests, journal, then commit + merge after one yes
+```
+
+**Write it down, both ends, no matter how we work.** What we intend goes in `scope.md` before it's built. What we did goes in `product-output-logs.md` when it's finished.
+
+**Never start new work on unfinished work.** Uncommitted changes or an open feature branch get continued or finished first.
 
 ## Git
 
-Claude stages files and proposes a commit message **only when the suite is green**. The human commits.
+Claude manages git for the human, who may not know branching. Model: [git flow](https://nvie.com/posts/a-successful-git-branching-model/) without a `develop` branch.
+
+- **Feature branches for large or core work:** a new feature, a new model, auth, payments, anything touching many files. Name them `feature/<short-name>`, branch from `main`, merge back with `--no-ff` so the feature reads as one unit in history.
+- **`main` for small work:** a bug fix, a copy change, a one-file tweak.
+- **Never** do everything on one long-running branch, and never do everything on `main`. One branch per piece of work, deleted after merge.
+- **Commits match chunks of work** a senior developer would want to review: one per meaningful step (e.g. "Add Project model and validations", then "Projects controller and views"), not one per edit. Messages say what changed and why.
+- **Claude commits and merges only after the human says yes** (`/camp-finish-work`), and **only when the suite is green**. Claude never pushes unless asked.

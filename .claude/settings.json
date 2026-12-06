@@ -10,10 +10,14 @@
       "Bash(git status:*)",
       "Bash(git diff:*)",
       "Bash(git log:*)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git checkout:*)",
+      "Bash(git switch:*)",
+      "Bash(git branch:*)",
+      "Bash(git merge:*)"
     ],
     "deny": [
-      "Bash(git commit:*)",
       "Bash(git push:*)"
     ]
   },
@@ -26,7 +30,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "printf '{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"Real wall-clock time at session start (use for time-log.md; run `date` again at close-out, do not estimate): %s\"}}\\n' \"$(date '+%Y-%m-%d %H:%M %Z')\""
+            "command": "printf '{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"Real wall-clock time at session start (use for the work-journal Time line; run `date` again at close-out, do not estimate): %s\"}}\\n' \"$(date '+%Y-%m-%d %H:%M %Z')\""
           },
           {
             "type": "command",

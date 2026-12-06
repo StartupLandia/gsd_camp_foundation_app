@@ -2,10 +2,13 @@
 
 > Machine-wide session digests (`/session-digest`). Meta-log of *how* this was built with AI —
 > decisions, method, friction, pace, human steering. Pattern-mining substrate, uniform across all projects.
+> Each entry starts with real clock time (`date`, never estimates) and the running total.
 
 ---
 
 ## 2026-11-26 — Foundation build
+
+**Time:** 04:22–05:12 (0h 50m) · running total 0h 50m
 
 **Author:** [github.com/jcdavison](https://github.com/jcdavison), with Claude Code. A real entry, kept as an example of the format.
 
@@ -34,6 +37,8 @@
 
 ## 2026-12-04 — Student setup path: keys, the camp, sign-up
 
+**Time:** 16:46–07:57 next day (overnight; active time not measured) · running total 0h 50m + this session
+
 **Shipped (1 line):** walked the student path through Mailgun/Railway keys; fixed the Railway volume and Claude state persistence; "the camp" naming; one-form sign-up; `api_accounts.md`.
 
 **Decisions & why:**
@@ -61,6 +66,8 @@
 
 ## 2026-12-06 — Camp status, connect, no fake inbox
 
+**Time:** 10:11–14:15 (4h 04m, wall clock incl. breaks) · running total 4h 54m + the 2026-12-04 session
+
 **Shipped (1 line):** optional setup reads optional; pre-open-source review (history clean); letter_opener gone, dev mail is real Mailgun.
 
 **Decisions & why:**
@@ -80,3 +87,30 @@
 **Fast wins:** full pre-release review and secret scan in minutes.
 
 **Quotable:** "a confusing tool to anyone who doesn't understand catch and reroute the request"
+
+---
+
+## 2026-12-06 — The camp work loop
+
+**Time:** 14:17–14:39 (0h 22m) · running total 5h 16m + the 2026-12-04 session
+
+**Shipped (1 line):** start / continue / review / finish commands; Claude manages git flow; build order; time log folded into journal.
+
+**Decisions & why:**
+- Claude commits after one yes: humans intervene at chunk boundaries, not per edit.
+- No `develop` branch: git flow's spirit, one less concept for non-devs.
+- Old commands folded into finish-work: one command closes work.
+- Agents last in build order: agent work runs inside jobs.
+- Time line in the journal, not a second file: same unit, can't drift.
+
+**Method / reach-for:** one batched AskUserQuestion for the four conflicting decisions before writing; grep for every old command reference.
+
+**Friction:** "agent build" meant nothing until the human explained it.
+
+**Human steer:**
+- Claude offered "AI features last" vs "parallel agents" readings → "not all llm work is an agent, but most agents require background jobs" → precise layer rule.
+- Claude was going to leave the loop work uncommitted for the human → "you should run camp-finish-work" → the new loop tested on itself.
+
+**Fast wins:** a whole workflow redesign specified and wired in ~20 minutes.
+
+**Quotable:** "1000 commits an hour is hard to think about when human needs to intervene"

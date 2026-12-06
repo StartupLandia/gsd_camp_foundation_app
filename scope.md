@@ -29,7 +29,7 @@
 
 ## Build Layers
 
-> Order of delivery. Finish L1 before L2. `/next-todo` enforces this.
+> Order of delivery. Finish L1 before L2. `/camp-start-work` enforces this.
 
 - **L1**: the foundation that must be trustworthy before real data flows
 - **L2**: the features people use daily

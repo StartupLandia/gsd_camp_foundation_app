@@ -47,23 +47,22 @@ Two files hold the work. You write the intent; Claude writes what it did.
 - **`scope.md`**: what we intend to build. Write it down right the first time.
 - **`product-output-logs.md`**: what Claude actually built, plus a present-tense "How This App Works."
 
-Every session follows the same loop:
+Four commands run the work. Claude handles git (branches, commits, merges) and asks before committing:
 
 ```
-/next-todo            Claude reads scope.md, proposes the next batch, and STOPS
-                      you confirm or adjust
-build                 tests first (red), make them pass (green), clean up (refactor)
-/review-and-document  Claude stages, ticks scope.md, updates the logs, runs the suite,
-                      proposes a commit message only if everything is green
-git commit            you commit, not Claude
+/camp-start-work      agree what to build, write it into scope.md, pick a branch
+/camp-continue-work   back after a break: where we are, test status, next step
+/camp-review-work     a careful senior-developer review of the work in progress
+/camp-finish-work     update the logs, run the tests, then commit + merge (after your yes)
 ```
+
+In between, Claude builds in layers (model → controller → view → background job → agent), tests first each time.
 
 The other files:
 
 - `CLAUDE.md`: **how** to build. Rails conventions, testing rules, and the "Avoid Until I Ask" list. Fill in Project Context and make that list yours.
 - `needed-tests-log.md`: tests you still owe.
-- `time-log.md`: real hours per session. No estimates.
-- `work-journal.md`: how you worked, especially the moments you steered Claude off a mistake (created by `/session-digest`).
+- `work-journal.md`: real hours per session (no estimates) and how you worked, especially the moments you steered Claude off a mistake (written by `/camp-finish-work`).
 
 The test of whether you're documenting enough: **could an AI rebuild your last 6 months from `scope.md` and `product-output-logs.md` alone?**
 
