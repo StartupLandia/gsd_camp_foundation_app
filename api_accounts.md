@@ -36,7 +36,8 @@ Required to send transactional system email including passwordless magic links.
 
 Free trial, then usage-based. Sign up at railway.com, log in from the camp with `./camp connect railway`.
 
-- The student creates the project in the browser (new project, add Postgres, add their GitHub repo as a service). Everything after that is `/camp-deploy`.
+- The student only signs up and logs in. `/camp-deploy` creates the project, Postgres and app service, and deploys with `railway up` (no GitHub connection on Railway needed).
+- Right after a first deploy says SUCCESS, the site can answer 502 for a minute while the database is set up. Normal.
 - Variables reference other services by name: `${{Postgres.DATABASE_URL}}` breaks silently if the database service is renamed.
 - Changing variables doesn't restart the app; a deploy or `railway redeploy` does.
 - The `*.up.railway.app` address is fine until launch. Custom domain (Cloudflare) is in `prerequisites.md`.

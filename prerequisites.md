@@ -16,7 +16,7 @@
 The Railway web address (`<app>.up.railway.app`) is the app's address for now. No custom domain needed.
 
 - [ ] Railway account, logged in (`./camp connect railway`)
-- [ ] A Railway project with Postgres and this repo as a service (Claude links and wires it in `/camp-deploy`)
+- [ ] A Railway project with Postgres and an app service (Claude creates them in `/camp-deploy`)
 - [ ] Railway domain generated, port 80 (Claude does it)
 - [ ] Honeybadger account and key (recommended)
 

@@ -17,7 +17,7 @@ Development should feel almost identical to production. No dev-only tools a non-
 
 Anything that takes real CS knowledge is Claude's job, not the student's:
 
-- Linking the Railway project, as the first step of `/camp-deploy`.
+- Creating and linking the Railway project, database and app service, in `/camp-deploy`. The student only signs up for Railway.
 - Copying env vars from local `.env` to Railway when Railway is missing them, as part of any deploy.
 - Database setup, migrations, and wiring between services.
 

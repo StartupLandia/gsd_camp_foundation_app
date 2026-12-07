@@ -60,11 +60,19 @@
 
 ## Feature Area — Deploy `[L1]`
 
-- [ ] As the builder, `/camp-deploy` links this app to its Railway project before anything is sent there, so variables never go to the wrong place or nowhere `[P0]`
-- [ ] As the builder, `/camp-deploy` lists `.env` variables missing on Railway by name only, and copies them after one yes, so production has every key without me seeing or pasting values `[P0]`
-- [ ] As the builder, `/camp-deploy` deploys and checks the live site answers, so I know the deploy actually worked `[P0]`
+- [x] As the builder, `/camp-deploy` links this app to its Railway project before anything is sent there, so variables never go to the wrong place or nowhere `[P0]`
+- [x] As the builder, `/camp-deploy` lists `.env` variables missing on Railway by name only, and copies them after one yes, so production has every key without me seeing or pasting values `[P0]`
+- [x] As the builder, `/camp-deploy` deploys and checks the live site answers, so I know the deploy actually worked `[P0]`
 - [x] As the builder, `/camp-status` points to `/camp-deploy` for deploy steps, and `api_accounts.md` explains Honeybadger setup, so the rules live in one place `[P1]`
 - [x] As the builder, `prerequisites.md` lists what must exist to build, deploy (pre-launch, on the Railway address) and launch (Cloudflare domain, `APP_HOST`, Mailgun off sandbox) `[P1]`
+
+- [x] As a student who isn't a developer, `/camp-deploy` creates the Railway project, database and app service for me, so my only browser step is signing up for Railway `[P0]`
+- [x] As the builder, `/camp-deploy` waits for the new version to actually answer (up to ~2 minutes after Railway says it's deployed) before calling it live or broken `[P1]`
+
+## Feature Area — Camp flow `[L1]`
+
+- [ ] As a student, I type `/camp-next` and Claude does the right thing: setup gaps, unfinished work, finishing, or the next story, so I never pick between commands `[P1]`
+- [ ] As a student, every camp work command first compares my copy with GitHub and says it plainly (behind: gets the newer work; ahead: offers to send mine), so I never have to know to ask about git `[P1]`
 
 ## Feature Area — <Name> `[L1]`
 
@@ -77,3 +85,4 @@
 <!-- Changed your mind? Don't rewrite history. Strike it through above and date it here:
      - 2026-12-04: ~~single role~~ → two roles (owner, user). Found when... -->
 - 2026-12-05: ~~sign-in only, owner creates users~~ → one form signs in or signs up. Students' first deploy needs self sign-up.
+- 2026-12-07: ~~deploy from the GitHub repo; student creates the Railway project and services in the browser~~ → `railway up` from a clean `main` by default, and Claude creates the project and services. Found on the first live deploy: simpler for non-developers, no GitHub permissions on Railway.
