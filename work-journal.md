@@ -263,3 +263,24 @@
 **Fast wins:** first deploy live in under 10 minutes.
 
 **Quotable:** "hell yeah, it worked"
+
+---
+
+## 2026-12-07 — Candidate scope
+
+**Time:** 01:31–01:37 (0h 06m) · running total 8h 31m + the 2026-12-04 session
+
+**Shipped (1 line):** `candidate-scope.md` with the camp-restart and `git push` questions.
+
+**Decisions & why:** undecided ideas get their own file so `scope.md` stays "what we're building".
+
+**Method / reach-for:** traced the kick-out to `docker compose up --build` + `env_file`; found the push block in `.claude/settings.json`.
+
+**Friction:** a new camp session cut off this one mid-conversation.
+
+**Human steer:**
+- Claude proposed fixing `./camp enter` right away → "i don't know, we need to log this as candidate-scope.md" → no premature fix of a trade-off nobody had decided.
+
+**Fast wins:** cause found from two lines of config.
+
+**Quotable:** "feels incorrect for students"

@@ -38,7 +38,8 @@ Work runs through four Claude commands `/camp-start-work` (agree it, write it in
 pick a branch), `/camp-continue-work`, `/camp-review-work` (senior-level subagent review) and
 `/camp-finish-work` (docs, tests, journal, then commit + merge after one yes). Claude manages git:
 feature branches for large work, `main` for small fixes, commits sized for human review. Features
-are built in layers: model → controller → view → background job → agent.
+are built in layers: model → controller → view → background job → agent. Undecided ideas wait in
+`candidate-scope.md` and move into `scope.md` only once decided.
 
 `/camp-deploy` puts the app live on Railway, with Claude driving: creates or links the project,
 adds Postgres and the app service, then adds only what Railway is missing (Postgres reference by its real name, a `*.up.railway.app` domain on port 80,
@@ -326,5 +327,24 @@ skill itself, and that rules go in the repo, not Claude's private memory.
 | Retry `/up` for 2 minutes after SUCCESS (first boot) | | 🐛 | | | |
 | README: student's only Railway step is signing up | | | ⚡ | | |
 | CLAUDE.md: always run the `/camp-*` skill itself; rules live in the repo, not Claude's memory | 🔧 | | | | |
+
+`✅ 40 runs, 112 assertions, 0 failures, 0 errors, 0 skips ✅`
+
+### 2026-12-07 — Candidate scope
+
+**Asked:** log two undecided questions rather than act: `./camp enter` in one window kicked
+another out of the camp and Claude; and whether Claude should be blocked from `git push`.
+
+**Done:** new `candidate-scope.md` for undecided ideas. Records the cause (a changed `.env` makes
+Docker replace the running camp) with a `--no-recreate` option, and the `git push` deny in
+`.claude/settings.json` against the students' needs, with three options.
+
+**Approx. tokens:** ~10k
+
+#### Changes
+
+| Description | 🔧 | 🐛 | ⚡ | 🔒 | ❌ |
+|---|:---:|:---:|:---:|:---:|:---:|
+| `candidate-scope.md`: undecided ideas, kept apart from `scope.md` | 🔧 | | | | |
 
 `✅ 40 runs, 112 assertions, 0 failures, 0 errors, 0 skips ✅`
