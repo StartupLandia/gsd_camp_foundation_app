@@ -103,7 +103,7 @@ Claude only adds what's missing; anything already on Railway (like `APP_HOST` fo
 
 ## Get a developer on day 0
 
-This foundation keeps infrastructure simple, but infrastructure and operations are real work. A few hours from a professional developer at the start (to check your deploy, backups and secrets) is the professional move.
+This foundation keeps infrastructure simple, but infrastructure and operations are real work. A few hours from a professional developer at the start (to check your deploy, backups and secrets) is the professional move. Book a [vibe coding risk check](https://calendly.com/startuplandia/vibe-coding-risk-check) with Startuplandia.
 
 ## Using VS Code or Cursor?
 
