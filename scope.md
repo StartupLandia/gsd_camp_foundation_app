@@ -92,6 +92,12 @@
 - [x] As the master builder, the template is licensed under PolyForm Shield 1.0.0 by Startuplandia LLC, so owners can build and sell anything on it and owe nothing back, but no one can resell the template or run a rival camp on it `[P0]`
 - [x] As the master builder, the README says the GSD Camp and Startuplandia names aren't licensed, so rebranded copies can't pass as mine `[P1]`
 
+## Feature Area — Asking for help `[L1]`
+
+- [x] As an owner, I type `/camp-help <my question in any words>` and Claude first searches the template's public Q&A for an answer, so repeat questions get answered without waiting `[P1]`
+- [ ] As an owner, if there's no answer, Claude drafts a clear public question with the useful context (what I was doing, the error, `/camp-status` results) and nothing private (no `.env` values, names, emails or details of my app), shows it to me, and posts it to the template's GitHub Discussions (Q&A) only after my yes, with my existing GitHub login `[P1]`
+- [ ] As the master builder, every question lands as a public, answerable Q&A thread on `StartupLandia/gsd_camp_foundation_app`, so answers become breadcrumbs for the next owner and for LLMs, and I get GitHub's normal notifications (no new channel) `[P1]`
+
 ## Feature Area — <Name> `[L1]`
 
 - [ ] As a <persona>, I can <do the thing> so that <outcome> `[P0]`

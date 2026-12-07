@@ -48,13 +48,14 @@ Two files hold the work. You write the intent; Claude writes what it did.
 - **`scope.md`**: what we intend to build. Write it down right the first time.
 - **`product-output-logs.md`**: what Claude actually built, plus a present-tense "How This App Works."
 
-Four commands run the work. Claude handles git (branches, commits, merges) and asks before committing:
+Four commands run the work, and `/camp-help` is there when you're stuck. Claude handles git (branches, commits, merges) and asks before committing:
 
 ```
 /camp-start-work      agree what to build, write it into scope.md, pick a branch
 /camp-continue-work   back after a break: where we are, test status, next step
 /camp-review-work     a careful senior-developer review of the work in progress
 /camp-finish-work     update the logs, run the tests, then commit + merge (after your yes)
+/camp-help "..."      stuck: search past answers, or post a public question (after your yes)
 ```
 
 Forget something? `/camp-skills` prints a one-screen guide to all of it.

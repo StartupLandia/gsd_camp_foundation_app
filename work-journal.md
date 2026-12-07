@@ -376,3 +376,30 @@
 **Fast wins:** template check: two tests, ten lines.
 
 **Quotable:** "people are students for the three hours they are in my evnt gsd camp"
+
+---
+
+## 2026-12-07 — Open source the template; /camp-help
+
+**Time:** 09:28–10:25 (0h 57m) · running total 12h 22m + the 2026-12-04 session
+
+**Shipped (1 line):** licensed, cleaned and published the template; added `/camp-help`.
+
+**Decisions & why:**
+- PolyForm Shield over Commons Clause: owners can answer "do I compete?" in due diligence; "substantially derived" they can't.
+- Noreply commit email, no new inbox: an author email never needs to receive mail.
+- Fresh repo instead of a GitHub Support purge: old PR refs can't be deleted by owners.
+- Discussions Q&A, not tweets: indexed, answerable, no new channel.
+
+**Method / reach-for:** fetched the license source verbatim; Opus subagent audited history; verified the search query against the live repo, not posted.
+
+**Friction:** backup bundle flag failed mid-rewrite (recovered from `refs/original` before force-push). Support form only offered whole-repo deletes.
+
+**Human steer:**
+- Claude set a Devise placeholder → "do students need to set this key" → removed a fake setup step.
+- Claude suggested support ticket → "those options are scary" → fresh repo instead.
+- Claude flagged trademark owner as maybe personal → screenshot showed LLC → accurate ® line.
+
+**Fast wins:** history audit in under a minute.
+
+**Quotable:** "in general, i don't want more agent comms"

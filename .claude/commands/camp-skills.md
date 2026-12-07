@@ -14,6 +14,7 @@ First check `.claude/commands/` and `./camp`'s usage comment (top of the `camp` 
 /camp-review-work     a careful senior-developer review of the work so far
 /camp-finish-work     update the logs, run the tests, commit (after your yes)
 /camp-deploy          put the app live on Railway and check it works
+/camp-help "..."      stuck? ask the GSD Camp community (public Q&A, after your yes)
 /camp-skills          this guide
 ```
 
@@ -41,5 +42,6 @@ First check `.claude/commands/` and `./camp`'s usage comment (top of the `camp` 
 - Something not set up? `/camp-status`.
 - Can't select text? Hold **Option** while dragging.
 - Not sure? Just ask Claude in plain words.
+- Claude can't fix it? `/camp-help "what's wrong"`.
 
 ---

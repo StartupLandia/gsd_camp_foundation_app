@@ -39,7 +39,9 @@ pick a branch), `/camp-continue-work`, `/camp-review-work` (senior-level subagen
 `/camp-finish-work` (docs, tests, journal, then commit + merge after one yes, then push after another).
 The owner is the founder whose app this is; the master builder maintains the template and its practices (`working-principles.md`). When an owner's copy still points at the template, `/camp-status` creates their own GitHub repo: under their name or an organization, private or public. Claude manages git:
 feature branches for large work, `main` for small fixes, commits sized for human review. Features
-are built in layers: model → controller → view → background job → agent. Undecided ideas wait in
+are built in layers: model → controller → view → background job → agent. Stuck owners run `/camp-help "…"`: Claude tries to fix it, searches the template's public GitHub
+Discussions (Q&A) for a past answer, else drafts a cleaned question (nothing private) and posts it
+with the owner's GitHub login after one yes. Undecided ideas wait in
 `candidate-scope.md` and move into `scope.md` only once decided.
 
 `/camp-deploy` puts the app live on Railway, with Claude driving: creates or links the project,
@@ -422,5 +424,27 @@ Rebased onto GitHub `main` (10 commits from another session) before pushing.
 | GitHub check: the template counts as the owner's repo only for its admin | | 🐛 | | 🔒 | |
 | Owner's repo created under their name or an org, private or public | 🔧 | | | | |
 | "Student" → owner / master builder in rules, skills and docs | | | ⚡ | | |
+
+`✅ 46 runs, 135 assertions, 0 failures, 0 errors, 0 skips ✅`
+
+---
+
+### 2026-12-07 — Open source: license, clean history, public template, /camp-help
+
+**Asked:** pick a license (no liability, no reselling the template, owners keep their changes); clean the repo for publishing; give owners a way to ask for help that leaves public breadcrumbs.
+
+**Done:** PolyForm Shield 1.0.0, licensor Startuplandia LLC; README notes Startuplandia® (Reg. 6,360,114) and GSD Camp aren't licensed. Dependabot removed (bundler-audit in CI still guards gems). Full-history audit (gitleaks + personal-data review, Opus subagent): nothing blocking. Devise's sample key comment dropped. Commit emails rewritten to the GitHub noreply address; the old repo, with its pull-request refs, kept private as `gsd_camp_foundation_app_archive`; clean history pushed to a fresh `StartupLandia/gsd_camp_foundation_app`, now public, a template, with Discussions on. New `/camp-help` command. Section 8 trademark filing tracked on the arc-todo board (#164).
+
+**Approx. tokens:** ~90k
+
+#### Changes
+
+| Description | 🔧 | 🐛 | ⚡ | 🔒 | ❌ |
+|---|:---:|:---:|:---:|:---:|:---:|
+| PolyForm Shield license + trademark note | 🔧 | | | | |
+| Dependabot config removed | | | | | ❌ |
+| Devise sample secret key comment removed | | | | 🔒 | |
+| Commit emails → noreply; fresh public repo without old PR refs | | | | 🔒 | |
+| `/camp-help`: search Q&A, else post a cleaned public question after a yes | 🔧 | | | | |
 
 `✅ 46 runs, 135 assertions, 0 failures, 0 errors, 0 skips ✅`
