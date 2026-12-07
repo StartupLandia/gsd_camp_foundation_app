@@ -64,7 +64,7 @@ end
 - **Enums are string-backed, always** (`enum :status, { open: "open", closed: "closed" }` over a `t.string` column). A raw DB row must be self-describing.
 - **Migrations are append-only.** Never edit a migration that has run.
 - **Seed data is fabricated, always.** Never commit real names, emails, addresses or customer data.
-- **Never print, echo or repeat values from `.env`.** The student types secrets into `.env` themselves (in an editor on their computer). Exception: `OWNER_NAME` / `OWNER_EMAIL` are not secrets; Claude may read, show and write those two lines, with the student confirming (see `bin/camp-owner-hook`). `SECRET_KEY_BASE` is generated straight into `.env` by `./camp` (`bin/camp-fill-secret`), unseen. To check a key, use it (send the test email, call the API) and report whether it worked, never the value.
+- **Never print, echo or repeat values from `.env`.** The owner types secrets into `.env` themselves (in an editor on their computer). Exception: `OWNER_NAME` / `OWNER_EMAIL` are not secrets; Claude may read, show and write those two lines, with the owner confirming (see `bin/camp-owner-hook`). `SECRET_KEY_BASE` is generated straight into `.env` by `./camp` (`bin/camp-fill-secret`), unseen. To check a key, use it (send the test email, call the API) and report whether it worked, never the value.
 - **Security lives in code.** Every read of user-owned data goes through the signed-in user (`current_user.projects.find(params[:id])`), never `Project.find(params[:id])`. Test it.
 
 ## Testing

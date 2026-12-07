@@ -11,19 +11,19 @@
 
 **Option:** if the camp is already running, join it with `--no-recreate` and say plainly that changed settings apply after `./camp down`, then `./camp`. Trade-off: new `.env` values wait for a restart (name and email already don't).
 
-**Open:** is that trade-off right for students, or should `./camp` restart only after asking?
+**Open:** is that trade-off right for owners, or should `./camp` restart only after asking?
 
 ## ~~Should Claude be blocked from `git push`?~~ — 2026-12-07
 
-**Decided 2026-12-07:** no. The deny is removed. Claude pushes with the human's yes (`/camp-finish-work` step 10). Deploys stay `railway up`, so a push never deploys. Students clone the open-source template; `/camp-status` offers to make their own repo, private or public.
+**Decided 2026-12-07:** no. The deny is removed. Claude pushes with the human's yes (`/camp-finish-work` step 10). Deploys stay `railway up`, so a push never deploys. Owners clone the open-source template; `/camp-status` offers to make their own repo, private or public.
 
 **Today:** `.claude/settings.json` denies `Bash(git push:*)`, so even "push it" fails and the human must type `! git push origin main`. CLAUDE.md separately says Claude never pushes unless asked.
 
 **Why it exists:** how a pro developer works: pushing is theirs to do.
 
-**Tension:** students don't know git and shouldn't have to type git commands (`working-principles.md`: Claude handles the computer science; every command is `./camp …`). The deny rule makes the rule in CLAUDE.md impossible to follow when they *do* ask.
+**Tension:** owners don't know git and shouldn't have to type git commands (`working-principles.md`: Claude handles the computer science; every command is `./camp …`). The deny rule makes the rule in CLAUDE.md impossible to follow when they *do* ask.
 
 **Options:**
 - Remove the deny; rely on CLAUDE.md (push only when asked, or as part of `/camp-deploy` / a future `/camp-next` sync).
 - Allow pushes only through a skill or a `./camp push` command, keep raw `git push` denied.
-- Keep it for the pro (master builder) setup, drop it for student camps.
+- Keep it for the pro (master builder) setup, drop it for owners.

@@ -350,3 +350,29 @@
 
 **Quotable:** none
 
+
+---
+
+## 2026-12-07 — Owners, the template, push with a yes
+
+**Time:** 07:50–09:28 (1h 38m) · running total 11h 25m + the 2026-12-04 session
+
+**Shipped (1 line):** owner/master-builder vocabulary; template-aware GitHub check; push after a yes.
+
+**Decisions & why:**
+- Identify the template by name, not permission: write access alone can't tell "my app" from "the template".
+- Owner, not student: the camp is three hours; the app is theirs for good.
+- Keep `railway up` so pushing and deploying stay separate.
+
+**Method / reach-for:** audit settings vs skills vs CLAUDE.md first; red tests for template cases before code; checked the real `gh` output, not just the fake.
+
+**Friction:** first audit was too dense to follow. Auto-mode blocked Claude removing its own push deny; human edited settings. Port 3000 held by `camp-test` again; ran on 3005, which restarted this camp's container.
+
+**Human steer:**
+- Claude proposed `./camp push` wrapper with raw push denied → "we def want students to be able to push" → averted a wrapper nobody needed.
+- Claude treated `gh repo create` as a leak → "why would a student need a repo create call?" → surfaced the template model.
+- Claude said "students" → "they are founder/owners/builders" → averted building the camp around a three-hour identity.
+
+**Fast wins:** template check: two tests, ten lines.
+
+**Quotable:** "people are students for the three hours they are in my evnt gsd camp"

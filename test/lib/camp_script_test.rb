@@ -1,7 +1,7 @@
 require "test_helper"
 require "open3"
 
-# ./camp run from inside the camp: every message tells the student what to do next.
+# ./camp run from inside the camp: every message tells the owner what to do next.
 class CampScriptTest < ActiveSupport::TestCase
   CAMP = Rails.root.join("camp").to_s
 
