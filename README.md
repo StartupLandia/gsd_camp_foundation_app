@@ -80,17 +80,15 @@ The test of whether you're documenting enough: **could an AI rebuild your last 6
 The `Dockerfile` (not `Dockerfile.dev`) is what Railway builds.
 
 1. In Railway, create a project, add **Postgres**, then add a service from this GitHub repo.
-2. On the app service, set these variables:
-   - `DATABASE_URL` = `${{Postgres.DATABASE_URL}}`
-   - `SECRET_KEY_BASE`: copy it from your `.env` (`./camp` generated it there for you on first run)
+2. In Claude, run `/camp-deploy`. Claude links the project, then sets up what Railway is missing, by name only, never showing a value:
+   - `DATABASE_URL` pointing at your Postgres service
+   - its own production `SECRET_KEY_BASE`, generated unseen (not your dev one)
    - `SOLID_QUEUE_IN_PUMA` = `1` (background jobs run inside the web process)
-   - `APP_HOST`: only for a custom domain. Magic links use the Railway domain automatically once you generate it (step 3)
-   - `MAILGUN_API_KEY`, `MAILGUN_DOMAIN`, `MAIL_FROM`
-   - `HONEYBADGER_API_KEY`
-3. Networking: generate a domain with target port **80**.
-4. Deploy. The entrypoint creates the database and loads the Solid Queue/Cache/Cable tables on first boot. Production is never seeded: open your app and sign up with your email.
+   - a Railway domain on port **80**: the app's address until launch
+   - your keys from `.env`: `MAILGUN_API_KEY`, `MAILGUN_DOMAIN`, `MAIL_FROM`, `HONEYBADGER_API_KEY`
+3. It deploys and checks the site answers. The entrypoint creates the database and loads the Solid Queue/Cache/Cable tables on first boot. Production is never seeded: open your app and sign up with your email.
 
-You can also do all of this from the Railway CLI (`railway login`, `railway link`, `railway up`) in the camp.
+Claude only adds what's missing; anything already on Railway (like `APP_HOST` for a custom domain) is never changed. Custom domain and launch steps: `prerequisites.md`.
 
 ## Observability
 
