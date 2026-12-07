@@ -103,3 +103,9 @@ This foundation keeps infrastructure simple, but infrastructure and operations a
 ## Using VS Code or Cursor?
 
 "Reopen in Container" uses the same `compose.yml` (see `.devcontainer/`).
+
+## License
+
+[PolyForm Shield 1.0.0](LICENSE.md), licensed by Startuplandia LLC. Build whatever you want on this foundation and sell it; your changes are yours and you owe nothing back. The one thing you can't do is offer a product that competes with the foundation itself or with GSD Camp (a rival starter kit, course or camp built on it). The software comes as-is, with no warranty or liability.
+
+Startuplandia® is a registered trademark of Startuplandia LLC (U.S. Reg. No. 6,360,114). GSD Camp is a trademark of Startuplandia LLC. The license doesn't grant any right to use those names or logos.
