@@ -28,6 +28,6 @@ Close out the current work: document it, test it, commit it, and merge it. Plain
 7. **Stop if it isn't ready.** If tests fail, or coverage is thin for what changed (auth gates, happy paths, data ownership, Tier 1 money/data logic), say what to fix and stop. Don't commit.
 
 8. **Propose the commit and merge** (CLAUDE.md, **Git**): show the commit message(s), and on a feature branch, the merge into `main`. Commits are the size a senior developer would want to review: one per meaningful chunk of work, not one per edit. End the message with the Co-Authored-By line.
-   **One question, then stop:** "Commit and merge?"
+   **One question, then stop:** "Commit?" on `main`; "Commit and merge?" only on a feature branch.
 
 9. **On yes:** commit; on a feature branch, `git checkout main && git merge --no-ff feature/…` and delete the branch. Run the suite once more on `main`. Report in one line. Never push unless the human asks.

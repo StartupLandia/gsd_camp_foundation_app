@@ -284,3 +284,24 @@
 **Fast wins:** cause found from two lines of config.
 
 **Quotable:** "feels incorrect for students"
+
+---
+
+## 2026-12-07 — Finish asks the right question
+
+**Time:** 01:37–01:52 (0h 15m) · running total 8h 46m + the 2026-12-04 session
+
+**Shipped (1 line):** `/camp-finish-work` asks "Commit?" on `main`.
+
+**Decisions & why:** fixed in the skill, not in Claude's habits: the wording came from the skill, so the skill was wrong.
+
+**Method / reach-for:** ran the full start → finish loop even for a one-line change, so the lifecycle stays visible.
+
+**Friction:** none.
+
+**Human steer:**
+- Claude asked "Commit and merge?" on `main` → "what do you mean merge, we weren't on a branch" → students won't be asked about merges that don't happen.
+
+**Fast wins:** one-line fix.
+
+**Quotable:** "what do you mean merge, we weren't on a branch"

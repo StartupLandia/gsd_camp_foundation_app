@@ -348,3 +348,19 @@ Docker replace the running camp) with a `--no-recreate` option, and the `git pus
 | `candidate-scope.md`: undecided ideas, kept apart from `scope.md` | 🔧 | | | | |
 
 `✅ 40 runs, 112 assertions, 0 failures, 0 errors, 0 skips ✅`
+
+### 2026-12-07 — Finish asks the right question
+
+**Asked:** stop asking "Commit and merge?" when we are on `main` and there is nothing to merge.
+
+**Done:** `/camp-finish-work` asks "Commit?" on `main`, "Commit and merge?" only on a feature branch.
+
+**Approx. tokens:** ~5k
+
+#### Changes
+
+| Description | 🔧 | 🐛 | ⚡ | 🔒 | ❌ |
+|---|:---:|:---:|:---:|:---:|:---:|
+| `/camp-finish-work` question matches the branch | | 🐛 | | | |
+
+`✅ 40 runs, 112 assertions, 0 failures, 0 errors, 0 skips ✅`
