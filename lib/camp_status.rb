@@ -12,6 +12,8 @@ class CampStatus
   OWNER_VARS = %w[OWNER_NAME OWNER_EMAIL].freeze
   MAILGUN_VARS = %w[MAILGUN_API_KEY MAILGUN_DOMAIN MAIL_FROM].freeze
   DEPLOY_VARS = (MAILGUN_VARS + %w[SECRET_KEY_BASE]).freeze
+  # The open-source template every owner starts from. Owners push to their own repo, never here.
+  TEMPLATE_REPO = "StartupLandia/gsd_camp_foundation_app".freeze
 
   SHELL = lambda do |cmd|
     out, status = Open3.capture2e(cmd)
@@ -150,10 +152,16 @@ class CampStatus
   end
 
   # Saving your code means pushing to origin, so: logged in, and allowed to write to origin.
+  # The template is only the master builder's (admin) to push to; an owner's copy needs its own repo.
   def github_check
     _, logged_in = run("gh auth status")
-    permission, has_origin = run("gh repo view --json viewerPermission --jq .viewerPermission")
-    can_write = has_origin && %w[ADMIN MAINTAIN WRITE].include?(permission.strip)
+    out, has_origin = run(%(gh repo view --json nameWithOwner,viewerPermission --jq '.nameWithOwner + " " + .viewerPermission'))
+    repo, permission = out.split
+    can_write =
+      if !has_origin then false
+      elsif repo == TEMPLATE_REPO then permission == "ADMIN"
+      else %w[ADMIN MAINTAIN WRITE].include?(permission)
+      end
     hint =
       if !logged_in then "Run ./camp connect github."
       elsif !can_write then "This copy points at a GitHub repo that isn't yours. Ask Claude to create your own repo and switch to it."

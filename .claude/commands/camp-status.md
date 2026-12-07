@@ -11,7 +11,10 @@ Then, for each item that isn't ✅, in order (build first, then deploy):
      3. Show both, ask them to confirm or correct, then write `OWNER_NAME` and `OWNER_EMAIL` into `.env` (change or add those two lines only).
      4. Tell them: this is the email they sign in with, so on a Mailgun sandbox it must be an authorized recipient.
    - **SECRET_KEY_BASE**: `./camp` generates it into `.env` itself (`bin/camp-fill-secret`). If it's missing, run `bin/camp-fill-secret`; it prints nothing. Never generate it any other way and never show it.
-   - **GitHub authenticated, can push**: if not logged in, have them run `! ./camp connect github`. If this copy points at someone else's repo, ask "Want me to create your own GitHub repo for this app?" If yes, ask once: private or public? Then `git remote rename origin upstream` and `gh repo create <app-name> --private` (or `--public`) `--source . --remote origin --push`.
+   - **GitHub authenticated, can push**: if not logged in, have them run `! ./camp connect github`. If this copy points at the template or someone else's repo, ask "Want me to create your own GitHub repo for this app?" If yes:
+     1. Where: run `gh api user/orgs --jq '.[].login'`. If it lists any organizations, ask once: under their own name or one of those. None: their own name, no question.
+     2. Ask once: private or public?
+     3. `git remote rename origin upstream`, then `gh repo create [<org>/]<app-name> --private` (or `--public`) `--source . --remote origin --push`.
    - **Railway authenticated**: if not logged in, have them run `! ./camp connect railway`. Linking the project and copying variables happen in `/camp-deploy`, not here: never offer to send anything to Railway from this check.
 3. Tell the human what they must do themselves: anything that needs their account or a browser login (`./camp connect railway`, `./camp connect github`, Mailgun dashboard keys). Give logins as `! ./camp connect …` so they run right here in Claude. Point at `api_accounts.md` for Mailgun, Railway and Honeybadger gotchas.
 

@@ -15,7 +15,7 @@ class CampStatusTest < ActiveSupport::TestCase
   # Every command succeeds unless listed in `failing`.
   # Claude reports logged in unless `outputs` overrides it.
   def shell(failing: [], outputs: {})
-    outputs = { "claude auth status" => '{"loggedIn": true}', "gh repo view" => "WRITE" }.merge(outputs)
+    outputs = { "claude auth status" => '{"loggedIn": true}', "gh repo view" => "pat-example/my-app WRITE" }.merge(outputs)
     ->(cmd) {
       key = outputs.keys.find { |k| cmd.start_with?(k) }
       out = key ? outputs[key] : ""
@@ -111,10 +111,22 @@ class CampStatusTest < ActiveSupport::TestCase
   end
 
   test "github: origin is someone else's repo (read only) fails and says to make your own" do
-    s = status(shell: shell(outputs: { "gh repo view" => "READ" }))
+    s = status(shell: shell(outputs: { "gh repo view" => "someone-else/their-app READ" }))
     c = check(s, "GitHub authenticated, can push")
     assert_not c.ok?
     assert_match(/your own/i, c.hint)
+  end
+
+  test "github: an owner with write access to the template still fails, so their app never pushes into it" do
+    s = status(shell: shell(outputs: { "gh repo view" => "#{CampStatus::TEMPLATE_REPO} WRITE" }))
+    c = check(s, "GitHub authenticated, can push")
+    assert_not c.ok?
+    assert_match(/your own/i, c.hint)
+  end
+
+  test "github: the master builder (admin on the template) passes" do
+    s = status(shell: shell(outputs: { "gh repo view" => "#{CampStatus::TEMPLATE_REPO} ADMIN" }))
+    assert check(s, "GitHub authenticated, can push").ok?
   end
 
   test "github: no origin at all fails" do
