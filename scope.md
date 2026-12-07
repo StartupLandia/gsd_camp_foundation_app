@@ -80,6 +80,13 @@
 
 - [x] As a student, after `./camp` sets up or resets my database, background jobs, caching and live updates work right away, without starting the server first `[P0]`
 
+## Feature Area — Owners and the template `[L1]`
+
+- [x] As the master builder, the repo's instructions call the person building their app the **owner** (the camp is a three-hour event, not who they are), so Claude treats them as the founder they are every day after `[P1]`
+- [x] As an owner who cloned the template, `/camp-status` knows `origin` is the template (`StartupLandia/gsd_camp_foundation_app`), not my repo, even if I was given write access to it, and offers to create my own `[P0]`
+- [x] As an owner, when Claude creates my repo it asks once: under my name or one of my GitHub organizations, private or public `[P1]`
+- [x] As the master builder, my copy (admin on the template) still pushes to the template `[P0]`
+
 ## Feature Area — <Name> `[L1]`
 
 - [ ] As a <persona>, I can <do the thing> so that <outcome> `[P0]`
@@ -92,3 +99,4 @@
      - 2026-12-04: ~~single role~~ → two roles (owner, user). Found when... -->
 - 2026-12-05: ~~sign-in only, owner creates users~~ → one form signs in or signs up. Students' first deploy needs self sign-up.
 - 2026-12-07: ~~deploy from the GitHub repo; student creates the Railway project and services in the browser~~ → `railway up` from a clean `main` by default, and Claude creates the project and services. Found on the first live deploy: simpler for non-developers, no GitHub permissions on Railway.
+- 2026-12-07: ~~"student"~~ → **owner** (the person whose app it is) and **master builder** (maintains the template). Students exist only during the three-hour camp. Earlier stories keep their wording.

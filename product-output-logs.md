@@ -24,7 +24,7 @@ Queue, Cache and Cable. `bin/prepare-db` sets the database up the same way every
 `./camp enter` (or plain `./camp`) enters "the camp"; `./camp leave` (or `exit`, or `./camp exit`) returns. Inside, every `./camp` message says what to do next; an unknown command lists the real ones. The camp is (green `camp:/app$` prompt): the Docker dev environment where Claude
 Code runs (Opus, low effort). Every `./camp …` command works from your computer or inside the
 camp. `./camp status` (and `/camp-status` in Claude) reports ready-to-build and ready-to-deploy:
-❌ required (incl. GitHub: authenticated with write access to `origin`), ⚪ optional (Honeybadger);
+❌ required (incl. GitHub: authenticated with write access to `origin`, where `origin` is the owner's own repo; the template `StartupLandia/gsd_camp_foundation_app` passes only for its admin, the master builder), ⚪ optional (Honeybadger);
 every camp entry prints the checks as a table, one line each, plus a verdict line.
 `./camp connect github|railway` logs in without a browser in the camp. Claude, GitHub and
 Railway logins persist in Docker volumes. In the camp, git pushes over HTTPS with the `gh` login, even
@@ -32,11 +32,12 @@ for `git@github.com:` remotes (the camp has no SSH). Settings live in `.env`, st
 secret (identity, domains, ports) and secrets (API keys, `SECRET_KEY_BASE`: protect, protect, protect);
 `OWNER_NAME` / `OWNER_EMAIL` stamp git commits, and Claude offers to fill them from GitHub.
 `SECRET_KEY_BASE` is generated into `.env` by `./camp` when blank, unseen; a blank value never
-crashes dev. Every other `.env` value is a secret the student types; Claude never prints them.
+crashes dev. Every other `.env` value is a secret the owner types; Claude never prints them.
 
 Work runs through four Claude commands `/camp-start-work` (agree it, write it into `scope.md`,
 pick a branch), `/camp-continue-work`, `/camp-review-work` (senior-level subagent review) and
-`/camp-finish-work` (docs, tests, journal, then commit + merge after one yes). Claude manages git:
+`/camp-finish-work` (docs, tests, journal, then commit + merge after one yes, then push after another).
+The owner is the founder whose app this is; the master builder maintains the template and its practices (`working-principles.md`). When an owner's copy still points at the template, `/camp-status` creates their own GitHub repo: under their name or an organization, private or public. Claude manages git:
 feature branches for large work, `main` for small fixes, commits sized for human review. Features
 are built in layers: model → controller → view → background job → agent. Undecided ideas wait in
 `candidate-scope.md` and move into `scope.md` only once decided.
@@ -44,9 +45,8 @@ are built in layers: model → controller → view → background job → agent.
 `/camp-deploy` puts the app live on Railway, with Claude driving: creates or links the project,
 adds Postgres and the app service, then adds only what Railway is missing (Postgres reference by its real name, a `*.up.railway.app` domain on port 80,
 `SOLID_QUEUE_IN_PUMA=1`, a production-only `SECRET_KEY_BASE` generated unseen, and `.env` keys
-copied by name, never shown), deploys clean `main` with `railway up` (push instead only if the
-service builds from GitHub), waits for the new deploy, then retries `/up` for up to 2 minutes.
-The student's only Railway step is signing up. It never overwrites anything Railway already has, so a custom domain
+copied by name, never shown), deploys clean `main` with `railway up` (a push to GitHub never deploys), waits for the new deploy, then retries `/up` for up to 2 minutes.
+The owner's only Railway step is signing up. It never overwrites anything Railway already has, so a custom domain
 (`APP_HOST`) is safe. `prerequisites.md` lists what each stage needs: build, deploy (pre-launch,
 Railway address) and launch (Cloudflare domain, `APP_HOST`, Mailgun off sandbox).
 
@@ -402,3 +402,25 @@ Rebased onto GitHub `main` (10 commits from another session) before pushing.
 | `./camp reset` and first run use `bin/prepare-db`: job, cache and cable tables exist immediately | | 🐛 | | | |
 
 `✅ 44 runs, 131 assertions, 0 failures, 0 errors, 0 skips ✅`
+
+---
+
+### 2026-12-07 — Owners, the template, and push with a yes
+
+**Asked:** find where Claude's controls conflict with "Claude handles the computer science"; stop calling people students; make sure an owner's app never pushes into the master builder's template.
+
+**Done:** the `git push` deny is gone (human removed it); `/camp-finish-work` now asks "Push to GitHub?" after the merge, and `/camp-deploy` dropped its push-to-deploy path (always `railway up`). The GitHub check in `/camp-status` now knows the template by name: only its admin passes, so an owner with write access is still sent to make their own repo. Repo creation asks once for owner or organization, then private or public. "Student" became **owner** across the rules and skills; `working-principles.md` defines owner, master builder and GSD Camp (an event, not a role). Verified the real `gh` call returns `StartupLandia/gsd_camp_foundation_app ADMIN` on the master builder's copy.
+
+**Approx. tokens:** ~80k
+
+#### Changes
+
+| Description | 🔧 | 🐛 | ⚡ | 🔒 | ❌ |
+|---|:---:|:---:|:---:|:---:|:---:|
+| Claude pushes after a yes in `/camp-finish-work`; push deny removed | 🔧 | | | | ❌ |
+| `/camp-deploy` always deploys with `railway up`; push never deploys | | | ⚡ | | ❌ |
+| GitHub check: the template counts as the owner's repo only for its admin | | 🐛 | | 🔒 | |
+| Owner's repo created under their name or an org, private or public | 🔧 | | | | |
+| "Student" → owner / master builder in rules, skills and docs | | | ⚡ | | |
+
+`✅ 46 runs, 135 assertions, 0 failures, 0 errors, 0 skips ✅`

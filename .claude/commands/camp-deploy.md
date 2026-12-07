@@ -1,4 +1,4 @@
-Put the app live on Railway. Plain language throughout: the human may not be a developer (see `working-principles.md`). **Claude drives:** creating the Railway project, services, variables and domain is Claude's job (**Claude handles the computer science**). The student's only Railway step is having an account and logging in.
+Put the app live on Railway. Plain language throughout: the human may not be a developer (see `working-principles.md`). **Claude drives:** creating the Railway project, services, variables and domain is Claude's job (**Claude handles the computer science**). The owner's only Railway step is having an account and logging in.
 
 Typing `/camp-deploy` is the human asking to deploy.
 
@@ -38,7 +38,7 @@ Read Railway's JSON with Ruby (`… | ruby -rjson -e '…'`). The camp has no `j
 8. **Report** in two or three lines: the live link, that errors reach Honeybadger (if its key is on Railway), and on a first deploy: "Production has no users: open the link and sign up with your email."
 
 Rules:
-- **Add, never overwrite.** Claude only creates what Railway is missing. A variable, service or domain Railway already has (`APP_HOST`, a custom domain, `DATABASE_URL`, any key) is the student's: never change or remove it, even if `.env` differs. If one looks wrong (empty, say), say so and ask; change it only on an explicit yes for that one name.
+- **Add, never overwrite.** Claude only creates what Railway is missing. A variable, service or domain Railway already has (`APP_HOST`, a custom domain, `DATABASE_URL`, any key) is the owner's: never change or remove it, even if `.env` differs. If one looks wrong (empty, say), say so and ask; change it only on an explicit yes for that one name.
 - **Never print, echo or repeat a value from `.env` or Railway.** Names and outcomes only. Never `. ./.env` or `source .env`. `railway variables` only to list names (via Ruby, keys only) or `--set … >/dev/null 2>&1`.
 - Every command for the human is `! ./camp …` (e.g. `! ./camp connect railway` if Railway's login expired).
 - One question at a time, last thing in the reply.

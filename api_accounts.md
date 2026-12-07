@@ -1,7 +1,7 @@
 # API Accounts
 
-> Every outside account a student must create, what it costs, what trips them up.
-> Logged for future review of the student setup experience. Dated findings; strike through, don't delete.
+> Every outside account an owner must create, what it costs, what trips them up.
+> Logged for future review of the owner setup experience. Dated findings; strike through, don't delete.
 
 ---
 
@@ -23,10 +23,10 @@ Required to send transactional system email including passwordless magic links.
 **Gotchas:**
 - Sandbox: mail to an unauthorized address fails. Every address that receives a magic link must be added and confirmed first (max 5).
 - Removing the limit takes a card on file plus a verified custom domain (DNS records), not just the card.
-- **Sandbox mail lands in spam (seen 2026-12-04).** Mailgun's own test email to a Google Workspace inbox: delivered, but `2.0.0 OK DMARC:Quarantine ... gsmtp`. `mailgun.org` publishes `p=quarantine`, and the sandbox subdomain doesn't pass DMARC alignment, so Gmail quarantines it. Mailgun reports "Delivered". Tell students: **check spam, mark "Not spam."** Magic links will do the same. Only a verified custom domain (SPF/DKIM) fixes it.
+- **Sandbox mail lands in spam (seen 2026-12-04).** Mailgun's own test email to a Google Workspace inbox: delivered, but `2.0.0 OK DMARC:Quarantine ... gsmtp`. `mailgun.org` publishes `p=quarantine`, and the sandbox subdomain doesn't pass DMARC alignment, so Gmail quarantines it. Mailgun reports "Delivered". Tell owners: **check spam, mark "Not spam."** Magic links will do the same. Only a verified custom domain (SPF/DKIM) fixes it.
 - Choose the **US region** at signup. EU accounts use a different API host that our config doesn't set.
 
-**Class path:** sandbox domain, student adds their own email as an authorized recipient. Enough to prove local and prod magic links. Card + custom domain is a later lesson ("real users").
+**Class path:** sandbox domain, the owner adds their own email as an authorized recipient. Enough to prove local and prod magic links. Card + custom domain is a later lesson ("real users").
 
 **Compared: SendGrid.** Free plan retired 2025-05-28; new accounts get a 60-day trial (100/day), then $19.95/mo minimum. No sandbox recipient list; you verify the *sender* (single sender or domain) and can then mail anyone. Not viable for a free class path.
 
@@ -36,7 +36,7 @@ Required to send transactional system email including passwordless magic links.
 
 Free trial, then usage-based. Sign up at railway.com, log in from the camp with `./camp connect railway`.
 
-- The student only signs up and logs in. `/camp-deploy` creates the project, Postgres and app service, and deploys with `railway up` (no GitHub connection on Railway needed).
+- The owner only signs up and logs in. `/camp-deploy` creates the project, Postgres and app service, and deploys with `railway up` (no GitHub connection on Railway needed).
 - Right after a first deploy says SUCCESS, the site can answer 502 for a minute while the database is set up. Normal.
 - Variables reference other services by name: `${{Postgres.DATABASE_URL}}` breaks silently if the database service is renamed.
 - Changing variables doesn't restart the app; a deploy or `railway redeploy` does.
