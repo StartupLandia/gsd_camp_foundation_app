@@ -217,3 +217,26 @@
 **Fast wins:** a parent-shell exit trick built and verified in minutes.
 
 **Quotable:** "protect, protect, protect!"
+
+---
+
+## 2026-12-06 / 07 — /camp-deploy and prerequisites
+
+**Time:** 23:12–01:08 (1h 56m) · running total 8h 07m + the 2026-12-04 session
+
+**Shipped (1 line):** `/camp-deploy`, `prerequisites.md`, and the "Claude runs the agents" principle.
+
+**Decisions & why:** deploy is one skill that owns the whole order (link → wire → keys → deploy → check), so "at deploy time" finally has an owner. The Railway address is fine until launch. Add-only, never overwrite, so a custom domain survives. Production gets its own secret key.
+
+**Method / reach-for:** Ruby for multi-file text edits (no Python in the camp); tried the `.env` reader on a fake file before trusting it; Opus subagent review.
+
+**Friction:** a skill made of instructions has no test suite; its real test is the first live deploy.
+
+**Human steer:**
+- Claude offered to copy the Honeybadger key to Railway → human: "you should already know that you transmit env values at deploy time… if we don't have a linked service, what would you write the keys to?" → averted writing to nothing, and led to `/camp-deploy`.
+- Claude's domain step leaned toward custom domains → human: the Railway URL is fine pre-launch, add a prerequisites file → kept scope down.
+- Human asked how not to overwrite a real domain → add-only rule, before anyone hit it.
+
+**Fast wins:** Honeybadger verified end to end in one command.
+
+**Quotable:** "claude main thread should be in charge of everything"
