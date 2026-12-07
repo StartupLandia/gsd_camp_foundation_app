@@ -40,11 +40,12 @@ pick a branch), `/camp-continue-work`, `/camp-review-work` (senior-level subagen
 feature branches for large work, `main` for small fixes, commits sized for human review. Features
 are built in layers: model → controller → view → background job → agent.
 
-`/camp-deploy` puts the app live on Railway: links the project first, then adds only what Railway
-is missing (Postgres reference by its real name, a `*.up.railway.app` domain on port 80,
+`/camp-deploy` puts the app live on Railway, with Claude driving: creates or links the project,
+adds Postgres and the app service, then adds only what Railway is missing (Postgres reference by its real name, a `*.up.railway.app` domain on port 80,
 `SOLID_QUEUE_IN_PUMA=1`, a production-only `SECRET_KEY_BASE` generated unseen, and `.env` keys
-copied by name, never shown), deploys (push, or redeploy if nothing new), waits for the new
-deploy and checks `/up`. It never overwrites anything Railway already has, so a custom domain
+copied by name, never shown), deploys clean `main` with `railway up` (push instead only if the
+service builds from GitHub), waits for the new deploy, then retries `/up` for up to 2 minutes.
+The student's only Railway step is signing up. It never overwrites anything Railway already has, so a custom domain
 (`APP_HOST`) is safe. `prerequisites.md` lists what each stage needs: build, deploy (pre-launch,
 Railway address) and launch (Cloudflare domain, `APP_HOST`, Mailgun off sandbox).
 
@@ -298,5 +299,32 @@ open until the first real `/camp-deploy`.
 | `prerequisites.md`: build, pre-launch deploy, launch | 🔧 | | | | |
 | README deploy via `/camp-deploy`; Railway + Honeybadger notes in `api_accounts.md` | | | ⚡ | | |
 | Principle: Claude runs the agents; the human never manages them | 🔧 | | | | |
+
+`✅ 40 runs, 112 assertions, 0 failures, 0 errors, 0 skips ✅`
+
+### 2026-12-07 — First live deploy; Claude drives Railway
+
+**Asked:** deploy the app; prefer a "dirty" `railway up` over GitHub-linked deploys; the student
+isn't a developer, so Claude drives. Then fold what we learned into `/camp-deploy`.
+
+**Done:** first live deploy to `gsd-camp-test` (Postgres + app service created by Claude, keys
+copied by name, own production secret, Railway domain), `/up` 200. `/camp-deploy` now creates the
+project and services, links without menus, deploys with `railway up` by default, reads JSON with
+Ruby (no `jq`), and waits out the first-boot 502s. README, prerequisites, principles and account
+notes match. Added stories for `/camp-next` and a GitHub sync check. `CLAUDE.md` now says to always run the
+skill itself, and that rules go in the repo, not Claude's private memory.
+
+**Approx. tokens:** ~40k
+
+#### Changes
+
+| Description | 🔧 | 🐛 | ⚡ | 🔒 | ❌ |
+|---|:---:|:---:|:---:|:---:|:---:|
+| `/camp-deploy` creates the Railway project, Postgres and app service itself | 🔧 | | | | |
+| `railway up` from clean `main` is the default deploy | | | ⚡ | | |
+| Ruby replaces `jq` (not in the camp) | | 🐛 | | | |
+| Retry `/up` for 2 minutes after SUCCESS (first boot) | | 🐛 | | | |
+| README: student's only Railway step is signing up | | | ⚡ | | |
+| CLAUDE.md: always run the `/camp-*` skill itself; rules live in the repo, not Claude's memory | 🔧 | | | | |
 
 `✅ 40 runs, 112 assertions, 0 failures, 0 errors, 0 skips ✅`

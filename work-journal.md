@@ -240,3 +240,26 @@
 **Fast wins:** Honeybadger verified end to end in one command.
 
 **Quotable:** "claude main thread should be in charge of everything"
+
+---
+
+## 2026-12-07 — First live deploy
+
+**Time:** 01:08–01:26 (0h 18m) · running total 8h 25m + the 2026-12-04 session
+
+**Shipped (1 line):** app live on Railway; `/camp-deploy` rewritten so Claude does every step.
+
+**Decisions & why:** `railway up` over GitHub-linked deploys: easier to reason about, no Railway GitHub permissions, still only clean `main`. Claude creates services, because students aren't developers.
+
+**Method / reach-for:** ran the skill for real, wrote down every snag, then folded them back in; checked the new commands against the live project.
+
+**Friction:** no `jq` in the camp; SUCCESS came before the app could answer.
+
+**Human steer:**
+- Claude sent the human to Railway's site to click through setup → "you can't create services?" → Claude drives it; the browser step disappeared from the skill.
+- Human asked about a git command → Claude found `main` 4 commits ahead of GitHub (not behind) → stories so every command checks.
+- Claude followed `/camp-finish-work` from memory, then saved the fix as private memory → "always run the skill" and "memory isn't useful if it affects the codebase" → both rules now in `CLAUDE.md`, visible to everyone.
+
+**Fast wins:** first deploy live in under 10 minutes.
+
+**Quotable:** "hell yeah, it worked"
