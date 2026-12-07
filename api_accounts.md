@@ -34,11 +34,20 @@ Required to send transactional system email including passwordless magic links.
 
 ### Railway
 
-_TBD_
+Free trial, then usage-based. Sign up at railway.com, log in from the camp with `./camp connect railway`.
+
+- The student creates the project in the browser (new project, add Postgres, add their GitHub repo as a service). Everything after that is `/camp-deploy`.
+- Variables reference other services by name: `${{Postgres.DATABASE_URL}}` breaks silently if the database service is renamed.
+- Changing variables doesn't restart the app; a deploy or `railway redeploy` does.
+- The `*.up.railway.app` address is fine until launch. Custom domain (Cloudflare) is in `prerequisites.md`.
 
 ### Honeybadger
 
-_TBD_
+Free plan is enough. Sign up at honeybadger.io, create a project (Ruby on Rails), copy **Settings → API Key** into `.env` as `HONEYBADGER_API_KEY`.
+
+- Claude checks it with `bundle exec honeybadger test`: a fake error that should appear in your dashboard. Never paste the key into chat.
+- The same key must be on Railway for production errors. `/camp-deploy` copies it (by name; the value is never shown).
+- One project covers server and browser errors.
 
 ### Twitter / X API
 

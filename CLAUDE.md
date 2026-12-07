@@ -162,6 +162,7 @@ Never fix a production error without first reproducing it in a test.
 /camp-continue-work   back after a break: where we are, tests, next step
 /camp-review-work     senior-level review of the work in progress (subagent)
 /camp-finish-work     docs, tests, journal, then commit + merge after one yes
+/camp-deploy          link Railway, copy missing variables by name, deploy, check it's live
 ```
 
 **Write it down, both ends, no matter how we work.** What we intend goes in `scope.md` before it's built. What we did goes in `product-output-logs.md` when it's finished.

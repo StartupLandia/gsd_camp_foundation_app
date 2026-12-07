@@ -58,6 +58,14 @@
 - [x] As the builder, Claude can read production errors through the Honeybadger MCP `[P0]`
 - [ ] As the owner, I write down the 2-3 questions analytics must answer (e.g. "do users return weekly?") `[P1]`
 
+## Feature Area — Deploy `[L1]`
+
+- [ ] As the builder, `/camp-deploy` links this app to its Railway project before anything is sent there, so variables never go to the wrong place or nowhere `[P0]`
+- [ ] As the builder, `/camp-deploy` lists `.env` variables missing on Railway by name only, and copies them after one yes, so production has every key without me seeing or pasting values `[P0]`
+- [ ] As the builder, `/camp-deploy` deploys and checks the live site answers, so I know the deploy actually worked `[P0]`
+- [x] As the builder, `/camp-status` points to `/camp-deploy` for deploy steps, and `api_accounts.md` explains Honeybadger setup, so the rules live in one place `[P1]`
+- [x] As the builder, `prerequisites.md` lists what must exist to build, deploy (pre-launch, on the Railway address) and launch (Cloudflare domain, `APP_HOST`, Mailgun off sandbox) `[P1]`
+
 ## Feature Area — <Name> `[L1]`
 
 - [ ] As a <persona>, I can <do the thing> so that <outcome> `[P0]`

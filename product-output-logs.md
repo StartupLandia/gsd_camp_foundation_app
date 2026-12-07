@@ -34,11 +34,19 @@ secret (identity, domains, ports) and secrets (API keys, `SECRET_KEY_BASE`: prot
 `SECRET_KEY_BASE` is generated into `.env` by `./camp` when blank, unseen; a blank value never
 crashes dev. Every other `.env` value is a secret the student types; Claude never prints them.
 
-Work runs through four Claude commands: `/camp-start-work` (agree it, write it into `scope.md`,
+Work runs through four Claude commands `/camp-start-work` (agree it, write it into `scope.md`,
 pick a branch), `/camp-continue-work`, `/camp-review-work` (senior-level subagent review) and
 `/camp-finish-work` (docs, tests, journal, then commit + merge after one yes). Claude manages git:
 feature branches for large work, `main` for small fixes, commits sized for human review. Features
 are built in layers: model → controller → view → background job → agent.
+
+`/camp-deploy` puts the app live on Railway: links the project first, then adds only what Railway
+is missing (Postgres reference by its real name, a `*.up.railway.app` domain on port 80,
+`SOLID_QUEUE_IN_PUMA=1`, a production-only `SECRET_KEY_BASE` generated unseen, and `.env` keys
+copied by name, never shown), deploys (push, or redeploy if nothing new), waits for the new
+deploy and checks `/up`. It never overwrites anything Railway already has, so a custom domain
+(`APP_HOST`) is safe. `prerequisites.md` lists what each stage needs: build, deploy (pre-launch,
+Railway address) and launch (Cloudflare domain, `APP_HOST`, Mailgun off sandbox).
 
 Every signed-in request is recorded as an Ahoy event (`controller#action`), server-side only;
 Turbo prefetch is off so one click is one event. Server and browser errors and performance go to
@@ -262,3 +270,33 @@ window. Guide and README list both.
 
 `✅ 40 runs, 112 assertions, 0 failures, 0 errors, 0 skips ✅`
 
+
+### 2026-12-06 / 07 — /camp-deploy, prerequisites, Claude runs the agents
+
+**Asked:** set up Honeybadger; then, after Claude offered to copy a key to an unlinked Railway,
+make deploy its own step: link first, copy variables by name, deploy, check live; keep the Railway
+address until launch and list prerequisites (Cloudflare later); never overwrite a student's
+custom domain. Also: write down that Claude, not the human, runs agents.
+
+**Done:** Honeybadger key verified with a test error. New `/camp-deploy` skill, reviewed by a
+subagent and fixed (redeploy when nothing new is pushed, wait for the new deploy, read `.env` one
+line at a time, skip blank keys, real Postgres name, separate prod secret key). `camp-status`
+no longer offers Railway actions. README deploy steps, `api_accounts.md` (Railway, Honeybadger),
+`prerequisites.md`, working principle **Claude runs the agents**. The three deploy stories stay
+open until the first real `/camp-deploy`.
+
+**Approx. tokens:** ~120k
+
+#### Changes
+
+| Description | 🔧 | 🐛 | ⚡ | 🔒 | ❌ |
+|---|:---:|:---:|:---:|:---:|:---:|
+| `/camp-deploy`: link, wire Railway, copy missing keys by name, deploy, verify live | 🔧 | | | 🔒 | |
+| Add-only: never overwrite Railway variables or domains (custom domain safe) | 🔧 | | | 🔒 | |
+| Production gets its own `SECRET_KEY_BASE`, generated unseen | | | | 🔒 | |
+| `/camp-status` stops offering Railway linking/copying out of turn | | 🐛 | | | |
+| `prerequisites.md`: build, pre-launch deploy, launch | 🔧 | | | | |
+| README deploy via `/camp-deploy`; Railway + Honeybadger notes in `api_accounts.md` | | | ⚡ | | |
+| Principle: Claude runs the agents; the human never manages them | 🔧 | | | | |
+
+`✅ 40 runs, 112 assertions, 0 failures, 0 errors, 0 skips ✅`

@@ -13,6 +13,7 @@ First check `.claude/commands/` and `./camp`'s usage comment (top of the `camp` 
 /camp-continue-work   back after a break: where we are, what's next
 /camp-review-work     a careful senior-developer review of the work so far
 /camp-finish-work     update the logs, run the tests, commit (after your yes)
+/camp-deploy          put the app live on Railway and check it works
 /camp-skills          this guide
 ```
 

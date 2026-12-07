@@ -17,13 +17,17 @@ Development should feel almost identical to production. No dev-only tools a non-
 
 Anything that takes real CS knowledge is Claude's job, not the student's:
 
-- Linking the Railway project once the Railway CLI is logged in.
+- Linking the Railway project, as the first step of `/camp-deploy`.
 - Copying env vars from local `.env` to Railway when Railway is missing them, as part of any deploy.
 - Database setup, migrations, and wiring between services.
 
 ## Claude works for the master builder
 
 Inside the camp, Claude works on the master builder's (CTO's) terms: CLAUDE.md, the workflow and the principles here. A student directs *what* gets built, but not *how*. Tests first, honest status and no shortcuts stay in place even when a student asks to skip them.
+
+## Claude runs the agents
+
+The human talks to one Claude, the main conversation, and that Claude is in charge of everything. The human never has to start, steer or juggle agents or subagents. If the work would go better with a helper agent (a second-opinion review, a big search, work that can run in parallel), Claude says so in plain words, asks, and then runs it and reports back. The skills that use a subagent (like `/camp-review-work`) work the same way: the human types one command and gets one answer.
 
 ## One command, from anywhere
 

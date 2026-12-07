@@ -12,8 +12,8 @@ Then, for each item that isn't ✅, in order (build first, then deploy):
      4. Tell them: this is the email they sign in with, so on a Mailgun sandbox it must be an authorized recipient.
    - **SECRET_KEY_BASE**: `./camp` generates it into `.env` itself (`bin/camp-fill-secret`). If it's missing, run `bin/camp-fill-secret`; it prints nothing. Never generate it any other way and never show it.
    - **GitHub authenticated, can push**: if not logged in, have them run `! ./camp connect github`. If this copy points at someone else's repo, ask "Want me to create your own private GitHub repo for this app?" If yes: `git remote rename origin upstream`, then `gh repo create <app-name> --private --source . --remote origin --push`.
-   - **Railway authenticated**: once it is, offer to link this app's Railway project (`railway link`) and, at deploy time, to copy any variable set in `.env` but missing on Railway. Check Railway by variable **name** only.
-3. Tell the human what they must do themselves: anything that needs their account or a browser login (`./camp connect railway`, `./camp connect github`, Mailgun dashboard keys). Give logins as `! ./camp connect …` so they run right here in Claude. Point at `api_accounts.md` for Mailgun gotchas.
+   - **Railway authenticated**: if not logged in, have them run `! ./camp connect railway`. Linking the project and copying variables happen in `/camp-deploy`, not here: never offer to send anything to Railway from this check.
+3. Tell the human what they must do themselves: anything that needs their account or a browser login (`./camp connect railway`, `./camp connect github`, Mailgun dashboard keys). Give logins as `! ./camp connect …` so they run right here in Claude. Point at `api_accounts.md` for Mailgun, Railway and Honeybadger gotchas.
 
 Rules:
 - **Never print, echo or repeat a value from `.env`.** Report names and outcomes only.
