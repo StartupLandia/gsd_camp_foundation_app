@@ -12,9 +12,8 @@ Devise.setup do |config|
   # The secret key used by Devise. Devise uses this key to generate
   # random tokens. Changing this key will render invalid all existing
   # confirmation, reset password and unlock tokens in the database.
-  # Devise will use the `secret_key_base` as its `secret_key`
-  # by default. You can change it below and use your own secret key.
-  # config.secret_key = '20a5b22b134f63bf09542c046013dc4672f61e71d4ac7b1eac9137ea11c6d5fa626b6457581253c4259df46ab5005cec7ed47817dfbb8b84b36e41316303c90c'
+  # Devise uses `secret_key_base` (SECRET_KEY_BASE, generated unseen by ./camp
+  # and /camp-deploy). Nothing to set here.
 
   # ==> Controller configuration
   # Configure the parent class to the devise controllers.
