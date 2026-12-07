@@ -2,7 +2,7 @@
 # GSD Camp Foundation App: the whole workflow, one command. Only requirement: Docker.
 #
 #   ./camp enter    start everything, enter the camp (same as plain ./camp)
-#   ./camp leave    leave the camp, back to your computer (same as exit)
+#   ./camp leave    leave the camp, back to your computer (same as exit, or ./camp exit)
 #   ./camp claude   start everything, enter the camp and open Claude Code
 #   ./camp server   start everything, run the app (http://localhost:$APP_PORT)
 #   ./camp status   is this camp ready to build and deploy?
@@ -38,11 +38,14 @@ if [ -f /.dockerenv ]; then
         railway) exec railway login --browserless ;;
         *)       echo "Connect what? ./camp connect github, or ./camp connect railway"; exit 1 ;;
       esac ;;
-    shell|enter) echo "You are already inside the camp." ;;
-    leave)
+    shell|enter) echo "You're already in the camp. To leave: ./camp leave (or exit)." ;;
+    leave|exit)
       # A program can't make its parent shell exit, but it can close it: end the camp shell that ran us.
       if [ "$(cat "/proc/$PPID/comm" 2>/dev/null)" = "bash" ]; then kill -HUP "$PPID"; else echo "Type exit to leave the camp."; fi ;;
-    *)       echo "That one runs on your computer. Type exit, then run ./camp ${1}." ;;
+    reset|down) echo "That one runs on your computer. Type exit, then run ./camp ${1}." ;;
+    *)
+      echo "\"${1}\" isn't a camp command. Try: ./camp status, ./camp test, ./camp server, ./camp claude, ./camp connect github|railway, ./camp leave"
+      exit 1 ;;
   esac
   exit 0
 fi

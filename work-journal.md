@@ -305,3 +305,24 @@
 **Fast wins:** one-line fix.
 
 **Quotable:** "what do you mean merge, we weren't on a branch"
+
+---
+
+## 2026-12-07 — Clearer camp messages
+
+**Time:** 01:52–02:47 (0h 55m, includes an idle gap after "we'll figure it out tomorrow") · running total 9h 41m + the 2026-12-04 session
+
+**Shipped (1 line):** `./camp` inside the camp always says what to do next; `./camp exit` works.
+
+**Decisions & why:** unknown commands get their own message; "runs on your computer" kept only where true (`reset`, `down`).
+
+**Method / reach-for:** first test of the `camp` script itself: ran it from Minitest inside the camp, red (3 failures) then green.
+
+**Friction:** a catch-all branch made a mistyped command look like a host-only one.
+
+**Human steer:**
+- Claude read "already inside" and the catch-all as fine → human pasted the real session: "this is confusing" → students get a next step instead of a loop.
+
+**Fast wins:** four tests, one script edit.
+
+**Quotable:** "this is confusing"

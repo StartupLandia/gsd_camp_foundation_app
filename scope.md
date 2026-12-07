@@ -74,6 +74,7 @@
 - [ ] As a student, I type `/camp-next` and Claude does the right thing: setup gaps, unfinished work, finishing, or the next story, so I never pick between commands `[P1]`
 - [ ] As a student, every camp work command first compares my copy with GitHub and says it plainly (behind: gets the newer work; ahead: offers to send mine), so I never have to know to ask about git `[P1]`
 - [x] As a student, `/camp-finish-work` asks "Commit?" on `main` and "Commit and merge?" only on a feature branch, so I'm never asked about a merge that isn't happening `[P2]`
+- [x] As a student inside the camp, `./camp` messages always tell me what to do next: `./camp exit` leaves like `./camp leave`, an unknown command lists the real ones, and "runs on your computer" only appears for commands that do (`reset`, `down`) `[P1]`
 
 ## Feature Area — <Name> `[L1]`
 

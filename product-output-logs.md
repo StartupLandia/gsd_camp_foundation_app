@@ -21,7 +21,7 @@ Queue, Cache and Cable. `bin/prepare-db` sets the database up the same way in bo
 `bin/dev` locally and the Docker entrypoint on Railway). Jobs run inside Puma when
 `SOLID_QUEUE_IN_PUMA=1`.
 
-`./camp enter` (or plain `./camp`) enters "the camp"; `./camp leave` (or `exit`) returns. The camp is (green `camp:/app$` prompt): the Docker dev environment where Claude
+`./camp enter` (or plain `./camp`) enters "the camp"; `./camp leave` (or `exit`, or `./camp exit`) returns. Inside, every `./camp` message says what to do next; an unknown command lists the real ones. The camp is (green `camp:/app$` prompt): the Docker dev environment where Claude
 Code runs (Opus, low effort). Every `./camp …` command works from your computer or inside the
 camp. `./camp status` (and `/camp-status` in Claude) reports ready-to-build and ready-to-deploy:
 ❌ required (incl. GitHub: authenticated with write access to `origin`), ⚪ optional (Honeybadger);
@@ -364,3 +364,21 @@ Docker replace the running camp) with a `--no-recreate` option, and the `git pus
 | `/camp-finish-work` question matches the branch | | 🐛 | | | |
 
 `✅ 40 runs, 112 assertions, 0 failures, 0 errors, 0 skips ✅`
+
+### 2026-12-07 — Clearer camp messages
+
+**Asked:** `./camp` inside the camp said only "already inside", and `./camp exit` told the student to leave and then run `./camp exit`. Confusing.
+
+**Done:** `./camp exit` leaves like `./camp leave`; "already in the camp" says how to leave; unknown commands list the real ones; "runs on your computer" only for `reset` and `down`. Tested in `test/lib/camp_script_test.rb`.
+
+**Approx. tokens:** ~10k
+
+#### Changes
+
+| Description | 🔧 | 🐛 | ⚡ | 🔒 | ❌ |
+|---|:---:|:---:|:---:|:---:|:---:|
+| `./camp exit` = `./camp leave` inside the camp | 🔧 | | | | |
+| Unknown commands list real ones instead of "runs on your computer" | | 🐛 | | | |
+| "Already in the camp" says how to leave | | 🐛 | | | |
+
+`✅ 44 runs, 131 assertions, 0 failures, 0 errors, 0 skips ✅`
