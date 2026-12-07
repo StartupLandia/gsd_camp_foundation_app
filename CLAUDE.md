@@ -165,6 +165,10 @@ Never fix a production error without first reproducing it in a test.
 /camp-deploy          link Railway, copy missing variables by name, deploy, check it's live
 ```
 
+**Always run the skill.** When the flow calls for a `/camp-*` step, invoke the skill itself, even if its steps are fresh in context. Never follow them from memory: the skill's lifecycle must be visible (later, GitHub tickets track skill, agent and token use per piece of work). No local log of that: it isn't business logic.
+
+**Rules live in the repo, not in Claude's memory.** Anything that shapes the codebase or how work is done goes in `CLAUDE.md` or `working-principles.md`, where the human, teammates and every future session see it. Claude's private memory is only for notes about this one machine or person that nobody else needs.
+
 **Write it down, both ends, no matter how we work.** What we intend goes in `scope.md` before it's built. What we did goes in `product-output-logs.md` when it's finished.
 
 **Never start new work on unfinished work.** Uncommitted changes or an open feature branch get continued or finished first.
