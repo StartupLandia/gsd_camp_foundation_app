@@ -76,6 +76,10 @@
 - [x] As a student, `/camp-finish-work` asks "Commit?" on `main` and "Commit and merge?" only on a feature branch, so I'm never asked about a merge that isn't happening `[P2]`
 - [x] As a student inside the camp, `./camp` messages always tell me what to do next: `./camp exit` leaves like `./camp leave`, an unknown command lists the real ones, and "runs on your computer" only appears for commands that do (`reset`, `down`) `[P1]`
 
+## Feature Area — The camp `[L1]`
+
+- [x] As a student, after `./camp` sets up or resets my database, background jobs, caching and live updates work right away, without starting the server first `[P0]`
+
 ## Feature Area — <Name> `[L1]`
 
 - [ ] As a <persona>, I can <do the thing> so that <outcome> `[P0]`

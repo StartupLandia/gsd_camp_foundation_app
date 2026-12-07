@@ -326,3 +326,27 @@
 **Fast wins:** four tests, one script edit.
 
 **Quotable:** "this is confusing"
+
+---
+
+## 2026-12-07 — `./camp` reset loads the Solid tables
+
+**Time:** 07:04–07:10 (0h 06m) · running total 9h 47m + the 2026-12-04 session
+
+**Shipped (1 line):** `./camp reset` and first run call `bin/prepare-db`; job/cache/cable tables exist without starting the server.
+
+**Decisions & why:**
+- Fix on `main`: two-line fix to a launcher script.
+- Proof by real reset in the camp: checked tables before and after.
+- Push rejected (GitHub had 10 newer commits) → rebase our one commit on top, not a new branch.
+
+**Method / reach-for:** re-verified an old finding against current code before acting; red = old reset, tables missing; green = same check after. Log conflicts resolved by taking GitHub's file and re-appending ours.
+
+**Friction:** port 3000 held by another camp (`camp-test-app-1`); ran on 3001. Two sessions on one repo without pulling → rejected push and conflicts in every log file.
+
+**Human steer:** "is your gap above still a valid change, i've made many changes in another session" → re-checked before editing; averted patching stale lines.
+
+**Fast wins:** gap found, confirmed, fixed and proved in minutes.
+
+**Quotable:** none
+

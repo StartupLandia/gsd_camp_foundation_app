@@ -81,7 +81,7 @@ up() {
   fi
   if ! docker compose exec -T app bin/rails runner "ActiveRecord::Base.connection.execute(%q(select 1))" >/dev/null 2>&1; then
     echo "First run: creating the database..."
-    docker compose exec -T app bin/rails db:prepare db:seed
+    docker compose exec -T app bash -c "bin/prepare-db && bin/rails db:seed"
   fi
 }
 
@@ -115,7 +115,7 @@ case "${1:-shell}" in
   status)  up; camp_exec -T app bin/camp-status ;;
   test)    up; camp_exec -T app bin/rails test ;;
   connect) up; camp_exec app ./camp connect "${2:-}" ;;
-  reset)   up; camp_exec -T app bin/rails db:drop db:prepare db:seed ;;
+  reset)   up; camp_exec -T app bash -c "bin/rails db:drop && bin/prepare-db && bin/rails db:seed" ;;
   leave)   echo "You are already on your computer. (./camp enter goes into the camp.)" ;;
   down)    docker compose down ;;
   *)       sed -n "2,15p" "$0"; exit 1 ;;

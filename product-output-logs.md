@@ -17,8 +17,8 @@ the spot; an invalid one gets an error and nothing is created or sent. Mail goes
 dev and prod alike; there is no local fake inbox and no seeded user.
 
 Development has the same shape as production: one Postgres holds the app tables plus Solid
-Queue, Cache and Cable. `bin/prepare-db` sets the database up the same way in both (called by
-`bin/dev` locally and the Docker entrypoint on Railway). Jobs run inside Puma when
+Queue, Cache and Cable. `bin/prepare-db` sets the database up the same way everywhere (called by
+`bin/dev`, `./camp`'s first run and `./camp reset` locally, and the Docker entrypoint on Railway). Jobs run inside Puma when
 `SOLID_QUEUE_IN_PUMA=1`.
 
 `./camp enter` (or plain `./camp`) enters "the camp"; `./camp leave` (or `exit`, or `./camp exit`) returns. Inside, every `./camp` message says what to do next; an unknown command lists the real ones. The camp is (green `camp:/app$` prompt): the Docker dev environment where Claude
@@ -380,5 +380,25 @@ Docker replace the running camp) with a `--no-recreate` option, and the `git pus
 | `./camp exit` = `./camp leave` inside the camp | 🔧 | | | | |
 | Unknown commands list real ones instead of "runs on your computer" | | 🐛 | | | |
 | "Already in the camp" says how to leave | | 🐛 | | | |
+
+`✅ 44 runs, 131 assertions, 0 failures, 0 errors, 0 skips ✅`
+
+### 2026-12-07 — `./camp` reset and first run load the Solid tables
+
+**Asked:** confirm the gap found earlier was still real after the other session's changes, and fix it through the work loop.
+
+**Done:** `./camp reset` and the first-run setup used plain `db:prepare`, which skips the Solid Queue,
+Cache and Cable tables; they appeared only once `bin/dev` ran. Both now call `bin/prepare-db`, then
+seed. Proved in the real camp: reset before the fix left the three tables missing; after it, all
+present before any server starts; a dropped database rebuilt by the first-run path has them too.
+Rebased onto GitHub `main` (10 commits from another session) before pushing.
+
+**Approx. tokens:** ~30k
+
+#### Changes
+
+| Description | 🔧 | 🐛 | ⚡ | 🔒 | ❌ |
+|---|:---:|:---:|:---:|:---:|:---:|
+| `./camp reset` and first run use `bin/prepare-db`: job, cache and cable tables exist immediately | | 🐛 | | | |
 
 `✅ 44 runs, 131 assertions, 0 failures, 0 errors, 0 skips ✅`
