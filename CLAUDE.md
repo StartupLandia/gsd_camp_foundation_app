@@ -83,7 +83,8 @@ Build each feature in layers, each one tested and green before the next:
 **model → controller → view (or real-time: Turbo Streams) → background job → agent**
 
 - A layer only depends on layers before it. Don't build a view for a model that isn't tested.
-- **Agents come last.** An AI agent's work is long-running, so it runs inside background jobs: the job layer has to work first. (A single quick LLM call isn't an agent; it lives wherever it's used.)
+- **Agents come last.** Agents are just well-structured background jobs that can do interpretive work with LLMs. Get the data model right and the job layer working first; the agent is then small. (A single quick LLM call isn't an agent; it lives wherever it's used.)
+- **Build agents with [ActiveAgent](https://github.com/activeagents/activeagent)** when the owner gets to that layer: agents in `app/agents/`, called from jobs. Recommend it; add the gem only when the first agent is built.
 
 ### Red-Green-Refactor
 
@@ -107,6 +108,12 @@ Ask before writing tests only for isolated UI or obscure integration code where 
 Unsure? "Does a silent bug here cost money or corrupt data?" Yes → Tier 1.
 
 **Never hit external services in tests.** Mocks only at true external boundaries (email, outside APIs). Domain logic is tested against real records and fixtures.
+
+**Outside services are tested in two layers.** Every outside API is wrapped in one service object, and each layer fakes only the layer below it:
+- **Service test: fake the HTTP call.** Stub the request (or the API client) and test what the service does with each real-shaped response: success, an error, a timeout.
+- **Controller (or job) test: fake the service.** `SendInvite.stub :new, ->(**) { OpenStruct.new(call: true) } do … end`. The controller test proves the flow; it never knows HTTP exists.
+
+One layer, one fake. A test that fakes HTTP inside a controller test is testing two things and breaks when either changes.
 
 ## Observability
 
