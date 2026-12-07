@@ -181,4 +181,4 @@ Claude manages git for the human, who may not know branching. Model: [git flow](
 - **`main` for small work:** a bug fix, a copy change, a one-file tweak.
 - **Never** do everything on one long-running branch, and never do everything on `main`. One branch per piece of work, deleted after merge.
 - **Commits match chunks of work** a senior developer would want to review: one per meaningful step (e.g. "Add Project model and validations", then "Projects controller and views"), not one per edit. Messages say what changed and why.
-- **Claude commits and merges only after the human says yes** (`/camp-finish-work`), and **only when the suite is green**. Claude never pushes unless asked.
+- **Claude commits and merges only after the human says yes** (`/camp-finish-work`), and **only when the suite is green**. Claude pushes only with the human's yes: `/camp-finish-work` asks after the merge.

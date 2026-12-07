@@ -13,7 +13,9 @@
 
 **Open:** is that trade-off right for students, or should `./camp` restart only after asking?
 
-## Should Claude be blocked from `git push`? — 2026-12-07
+## ~~Should Claude be blocked from `git push`?~~ — 2026-12-07
+
+**Decided 2026-12-07:** no. The deny is removed. Claude pushes with the human's yes (`/camp-finish-work` step 10). Deploys stay `railway up`, so a push never deploys. Students clone the open-source template; `/camp-status` offers to make their own repo, private or public.
 
 **Today:** `.claude/settings.json` denies `Bash(git push:*)`, so even "push it" fails and the human must type `! git push origin main`. CLAUDE.md separately says Claude never pushes unless asked.
 

@@ -30,4 +30,6 @@ Close out the current work: document it, test it, commit it, and merge it. Plain
 8. **Propose the commit and merge** (CLAUDE.md, **Git**): show the commit message(s), and on a feature branch, the merge into `main`. Commits are the size a senior developer would want to review: one per meaningful chunk of work, not one per edit. End the message with the Co-Authored-By line.
    **One question, then stop:** "Commit?" on `main`; "Commit and merge?" only on a feature branch.
 
-9. **On yes:** commit; on a feature branch, `git checkout main && git merge --no-ff feature/…` and delete the branch. Run the suite once more on `main`. Report in one line. Never push unless the human asks.
+9. **On yes:** commit; on a feature branch, `git checkout main && git merge --no-ff feature/…` and delete the branch. Run the suite once more on `main`. Report in one line.
+
+10. **Push?** If `origin` is the human's own repo, ask "Push to GitHub?" (one question, then stop). On yes, `git push origin main` and report in one line. Pushing never deploys: that's `/camp-deploy`.

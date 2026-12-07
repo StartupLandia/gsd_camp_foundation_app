@@ -28,7 +28,7 @@ Read Railway's JSON with Ruby (`… | ruby -rjson -e '…'`). The camp has no `j
      `v=$(grep -m1 -E '^(export )?NAME=' .env | cut -d= -f2- | sed -E 's/^"(.*)"$/\1/; s/^'"'"'(.*)'"'"'$/\1/'); railway variables --skip-deploys --set "NAME=$v" >/dev/null 2>&1 && echo "NAME copied" || echo "NAME failed"`
    - Report the names copied. Never values.
 
-6. **Deploy.** Default: `railway up --detach` from clean `main`. Exception: if the app service already builds from a GitHub repo (its `source` in `railway status --json`), `git push origin main` is the deploy; if that pushes nothing but steps 4–5 changed anything, `railway redeploy --yes`. Never both.
+6. **Deploy.** Default: `railway up --detach` from clean `main`. Pushing to GitHub never deploys.
 
 7. **Check it's live.**
    - Wait for the **new** deployment: poll the app service's `latestDeployment.status` in `railway status --json` every ~15s, up to ~10 minutes, until SUCCESS, FAILED or CRASHED.

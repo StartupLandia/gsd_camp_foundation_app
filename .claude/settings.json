@@ -16,9 +16,6 @@
       "Bash(git switch:*)",
       "Bash(git branch:*)",
       "Bash(git merge:*)"
-    ],
-    "deny": [
-      "Bash(git push:*)"
     ]
   },
   "enabledMcpjsonServers": [
