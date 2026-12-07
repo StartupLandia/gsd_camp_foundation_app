@@ -1,6 +1,6 @@
 # GSD Camp Foundation App
 
-John Davison's Rails + Claude Code workflow in one folder. If you have Docker, you have the whole thing:
+[John Davison](https://x.com/jcdavison)'s Rails + Claude Code workflow in one folder. If you have Docker, you have the whole thing:
 
 ```
 git clone <this repo> my-app
