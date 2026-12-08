@@ -14,6 +14,7 @@ First check `.claude/commands/` and `./camp`'s usage comment (top of the `camp` 
 /camp-review-work     a careful senior-developer review of the work so far
 /camp-finish-work     update the logs, run the tests, commit (after your yes)
 /camp-deploy          put the app live on Railway and check it works
+/camp-shot            show Claude your newest screenshot (/camp-shot 2, /camp-shot why?)
 /camp-help "..."      stuck? ask the GSD Camp community (public Q&A, after your yes)
 /camp-skills          this guide
 ```
@@ -27,6 +28,7 @@ First check `.claude/commands/` and `./camp`'s usage comment (top of the `camp` 
 ./camp connect github / railway   log in to GitHub or Railway
 ./camp server                     run your app at http://localhost:3000
 ./camp test                       run the tests
+./camp shots                      choose the folder your screenshots are copied from
 ./camp reset                      wipe and rebuild the database (your code is safe)
 ./camp down                       stop everything for the day
 ```
