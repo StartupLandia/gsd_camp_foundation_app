@@ -52,6 +52,14 @@ The owner's only Railway step is signing up. It never overwrites anything Railwa
 (`APP_HOST`) is safe. `prerequisites.md` lists what each stage needs: build, deploy (pre-launch,
 Railway address) and launch (Cloudflare domain, `APP_HOST`, Mailgun off sandbox).
 
+`/camp-shot` shows Claude the owner's newest screenshots (`/camp-shot 2`, `/camp-shot why is this gray?`).
+`./camp` asks once (with consent; change it with `./camp shots`) which folder screenshots save to
+(`CAMP_SHOTS_DIR` in `.env`, never sent to Railway); Dropbox/iCloud folders work. While the camp
+runs, a host-side copier (`bin/camp-shots`) copies the 10 newest images into gitignored, dockerignored
+`shots/copied/` every 3s; Claude sees only those copies. Docker can't mount macOS cloud folders, hence
+copy over mount. The copier only deletes inside `shots/copied/`, empties it when the folder changes,
+and stops on `./camp down` or once the container is gone. A screenshot problem never blocks `./camp`.
+
 Every signed-in request is recorded as an Ahoy event (`controller#action`), server-side only;
 Turbo prefetch is off so one click is one event. Server and browser errors and performance go to
 Honeybadger when `HONEYBADGER_API_KEY` is set; Claude reads them through the Honeybadger MCP.
@@ -448,3 +456,27 @@ Rebased onto GitHub `main` (10 commits from another session) before pushing.
 | `/camp-help`: search Q&A, else post a cleaned public question after a yes | 🔧 | | | | |
 
 `✅ 46 runs, 135 assertions, 0 failures, 0 errors, 0 skips ✅`
+
+### 2026-12-08 — /camp-shot: screenshots into the camp
+
+**Asked:** owners can't build without showing Claude screenshots, and the camp container can't see the Mac. Ask with consent which folder (Dropbox included), then let Claude read the newest.
+
+**Done:** `bin/camp-shots` (ask, set, sync, watch, stop) wired into `./camp` and `./camp shots`; `/camp-shot` command; `/camp-skills`, `seed/.env.seed`, CLAUDE.md `.env` exception and `/camp-deploy` never-copy list updated. First design (read-only Docker mount) failed on the owner's Dropbox folder and stopped the camp from starting; replaced by copying (scope Amendment). Live runs found two more bugs (escaped spaces in typed paths; a long folder listing aborting `./camp` silently); a senior review found nine more (deleting the owner's own files in `shots/`, stale copies after a folder change, `shots/` missing from `.dockerignore`, PID reuse, copier outliving the camp). All fixed test-first.
+
+**Approx. tokens:** ~250k
+
+#### Changes
+
+| Description | 🔧 | 🐛 | ⚡ | 🔒 | ❌ |
+|---|:---:|:---:|:---:|:---:|:---:|
+| `./camp` asks once which screenshot folder to use; `./camp shots` changes it | 🔧 | | | 🔒 | |
+| Host-side copier: 10 newest into `shots/copied/` every 3s, works with Dropbox/iCloud | 🔧 | | | | |
+| `/camp-shot [N] [question]` reads the newest screenshots, warns when stale | 🔧 | | | | |
+| Docker mount of the screenshot folder replaced by copying (cloud folders can't mount) | | 🐛 | | | ❌ |
+| Typed or dragged paths with `\ `, quotes or trailing `/` accepted | | 🐛 | | | |
+| A long screenshot folder no longer makes `./camp` exit silently | | 🐛 | | | |
+| Copier never deletes the owner's files; folder change clears old copies; project folders refused | | 🐛 | | 🔒 | |
+| `shots/` in `.gitignore` and `.dockerignore`; `CAMP_SHOTS_DIR` never sent to Railway | | | | 🔒 | |
+| Copier checks its PID is really a copier; stops when the container is gone | | 🐛 | | | |
+
+`✅ 73 runs, 208 assertions, 0 failures, 0 errors, 0 skips ✅`
