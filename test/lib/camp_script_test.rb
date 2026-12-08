@@ -34,7 +34,7 @@ class CampScriptTest < ActiveSupport::TestCase
   end
 
   test "reset and down still say they run on your computer" do
-    %w[reset down].each do |cmd|
+    %w[reset down shots].each do |cmd|
       out, = camp(cmd)
       assert_includes out, "runs on your computer", cmd
     end

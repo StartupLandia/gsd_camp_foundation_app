@@ -8,6 +8,7 @@
 #   ./camp status   is this camp ready to build and deploy?
 #   ./camp test     run the test suite
 #   ./camp connect github|railway   log in to GitHub or Railway
+#   ./camp shots    choose the folder your screenshots are copied from, for /camp-shot
 #   ./camp reset    wipe and rebuild the database (keeps your code)
 #   ./camp down     stop everything
 #
@@ -42,7 +43,7 @@ if [ -f /.dockerenv ]; then
     leave|exit)
       # A program can't make its parent shell exit, but it can close it: end the camp shell that ran us.
       if [ "$(cat "/proc/$PPID/comm" 2>/dev/null)" = "bash" ]; then kill -HUP "$PPID"; else echo "Type exit to leave the camp."; fi ;;
-    reset|down) echo "That one runs on your computer. Type exit, then run ./camp ${1}." ;;
+    reset|down|shots) echo "That one runs on your computer. Type exit, then run ./camp ${1}." ;;
     *)
       echo "\"${1}\" isn't a camp command. Try: ./camp status, ./camp test, ./camp server, ./camp claude, ./camp connect github|railway, ./camp leave"
       exit 1 ;;
@@ -69,7 +70,11 @@ OWNER_EMAIL_VALUE="$(env_value OWNER_EMAIL)"
 [ -n "$OWNER_EMAIL_VALUE" ] && EXEC_ENV+=(-e "GIT_AUTHOR_EMAIL=$OWNER_EMAIL_VALUE" -e "GIT_COMMITTER_EMAIL=$OWNER_EMAIL_VALUE")
 
 up() {
-
+  # Screenshots: ask once (only with a keyboard attached), then keep copying the newest into shots/.
+  if [ -t 0 ] && ! bin/camp-shots asked .env; then bin/camp-shots ask .env || true; fi
+  # `|| true`: a screenshot problem never keeps you out of the camp.
+  bin/camp-shots sync .env shots/copied || true
+  bin/camp-shots watch .env shots/copied tmp/shots.pid || true
   docker compose up -d --build --wait db >/dev/null
   docker compose up -d --build app >/dev/null
   # Volumes created before the mount points existed in the image are root-owned. Fix every start.
@@ -116,7 +121,8 @@ case "${1:-shell}" in
   test)    up; camp_exec -T app bin/rails test ;;
   connect) up; camp_exec app ./camp connect "${2:-}" ;;
   reset)   up; camp_exec -T app bash -c "bin/rails db:drop && bin/prepare-db && bin/rails db:seed" ;;
+  shots)   bin/camp-shots ask .env || true; bin/camp-shots stop tmp/shots.pid; up; echo "Done. Inside the camp, type /camp-shot in Claude." ;;
   leave)   echo "You are already on your computer. (./camp enter goes into the camp.)" ;;
-  down)    docker compose down ;;
-  *)       sed -n "2,15p" "$0"; exit 1 ;;
+  down)    bin/camp-shots stop tmp/shots.pid; docker compose down ;;
+  *)       sed -n "2,16p" "$0"; exit 1 ;;
 esac
