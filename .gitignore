@@ -15,3 +15,6 @@
 !/app/assets/builds/.keep
 /config/master.key
 /config/credentials/*.key
+
+# Screenshots for Claude when no folder is chosen (./camp shots)
+/shots/

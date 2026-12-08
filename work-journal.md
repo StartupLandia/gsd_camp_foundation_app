@@ -403,3 +403,29 @@
 **Fast wins:** history audit in under a minute.
 
 **Quotable:** "in general, i don't want more agent comms"
+
+## 2026-12-08 — /camp-shot: screenshots into the camp
+
+**Time:** 13:49–17:35 (3h 46m) · running total 16h 08m + the 2026-12-04 session
+
+**Shipped (1 line):** owners show Claude screenshots from any folder, Dropbox included, via `/camp-shot`.
+
+**Decisions & why:**
+- Copy over mount: Docker can't mount macOS cloud folders, and a failed mount stops the camp.
+- Copies in their own folder: the copier may only delete what it made.
+- No OS branching: plain `ls`/`cp` works on macOS and Linux.
+
+**Method / reach-for:** red-green for a host-side bash script tested from the container; research and review subagents; smoke tests against the real folder on the Mac.
+
+**Friction:** Claude's suggestions assumed host access before checking the container; first mount broke camp startup; SIGPIPE under `pipefail` passed a 4-file test, failed on 5,089 files.
+
+**Human steer:**
+- Claude suggested Ctrl+V paste / Desktop skill → "how does the container get access to desktop?" → averted a feature that couldn't work.
+- Claude offered "pick a non-cloud folder" → "that sucks, check for a workaround" → copy design, works for every student.
+- Claude committed a real name in tests → "are you supposed to put my name in the tests?" → fabricated data restored.
+- Owner ran it as a student → found the escaped-path and silent-exit bugs tests missed.
+
+**Fast wins:** review findings all fixed test-first in one pass.
+
+**Quotable:** "i think you can't really build without the ability to send in screenshots"
+

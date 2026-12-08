@@ -80,6 +80,14 @@
 
 - [x] As a student, after `./camp` sets up or resets my database, background jobs, caching and live updates work right away, without starting the server first `[P0]`
 
+## Feature Area — Screenshots `[L1]`
+
+- [x] As an owner, the first time `./camp` runs it asks which folder my screenshots are saved to (the one macOS already uses, a new `~/Screenshots`, a path I type such as my Dropbox folder, or none), and says plainly what Claude will be able to see, so nothing on my computer is shared without my yes `[P0]`
+- [x] As an owner, my choice is saved as `CAMP_SHOTS_DIR` in `.env`, and while the camp runs my 10 newest screenshots are copied into `shots/copied/` within a few seconds, so Claude sees only those copies, never the folder, and Dropbox/iCloud folders work `[P0]`
+- [x] As an owner, `./camp shots` lets me change or turn off that folder later, and `./camp` tells me plainly if the folder has gone missing instead of failing `[P1]`
+- [x] As an owner, I type `/camp-shot` (or `/camp-shot 2`, or `/camp-shot why is this button gray?`) and Claude reads my newest screenshot(s), warning me if the newest one is old, so I can show Claude what I see `[P0]`
+- [x] As an owner who chose no folder, screenshots I save into `shots/` in my project work the same way, and `shots/` is never committed `[P2]`
+
 ## Feature Area — Owners and the template `[L1]`
 
 - [x] As the master builder, the repo's instructions call the person building their app the **owner** (the camp is a three-hour event, not who they are), so Claude treats them as the founder they are every day after `[P1]`
@@ -111,3 +119,4 @@
 - 2026-12-05: ~~sign-in only, owner creates users~~ → one form signs in or signs up. Students' first deploy needs self sign-up.
 - 2026-12-07: ~~deploy from the GitHub repo; student creates the Railway project and services in the browser~~ → `railway up` from a clean `main` by default, and Claude creates the project and services. Found on the first live deploy: simpler for non-developers, no GitHub permissions on Railway.
 - 2026-12-07: ~~"student"~~ → **owner** (the person whose app it is) and **master builder** (maintains the template). Students exist only during the three-hour camp. Earlier stories keep their wording.
+- 2026-12-08: ~~mount the screenshot folder into the camp, read-only~~ → `./camp` copies the 10 newest into `shots/`. Found on the first try: macOS won't let Docker mount Dropbox/iCloud/Google Drive folders, and a failed mount stops the camp from starting.

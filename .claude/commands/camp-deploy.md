@@ -23,7 +23,7 @@ Read Railway's JSON with Ruby (`… | ruby -rjson -e '…'`). The camp has no `j
 
 5. **Keys, by name only.**
    - Local names **with a value**: `grep -E '^(export )?[A-Z_][A-Z0-9_]*=.+' .env | sed -E 's/^export //; s/=.*//'`. Blank lines are never copied.
-   - Never copy: `APP_PORT`, `DATABASE_URL`, `SOLID_QUEUE_IN_PUMA`, `SECRET_KEY_BASE` (step 4 owns those), `OWNER_NAME`, `OWNER_EMAIL` (dev only).
+   - Never copy: `APP_PORT`, `DATABASE_URL`, `SOLID_QUEUE_IN_PUMA`, `SECRET_KEY_BASE` (step 4 owns those), `OWNER_NAME`, `OWNER_EMAIL`, `CAMP_SHOTS_DIR` (dev only).
    - Show the missing names, one line each, and ask once: "Copy these to Railway?" (A first deploy the human already said yes to counts.) Copy each by reading only its line, never loading `.env` into the shell, all output discarded:
      `v=$(grep -m1 -E '^(export )?NAME=' .env | cut -d= -f2- | sed -E 's/^"(.*)"$/\1/; s/^'"'"'(.*)'"'"'$/\1/'); railway variables --skip-deploys --set "NAME=$v" >/dev/null 2>&1 && echo "NAME copied" || echo "NAME failed"`
    - Report the names copied. Never values.

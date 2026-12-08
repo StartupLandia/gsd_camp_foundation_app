@@ -45,3 +45,6 @@
 # Ignore Docker-related files
 /.dockerignore
 /Dockerfile*
+
+# Screenshots (./camp shots): personal, never in an image
+/shots/

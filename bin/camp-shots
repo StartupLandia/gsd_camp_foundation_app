@@ -1,0 +1,179 @@
+#!/usr/bin/env bash
+# Which folder on your computer Claude may read screenshots from, saved as CAMP_SHOTS_DIR in .env.
+# Runs on your computer, from ./camp: it copies your newest screenshots into shots/copied/, which the
+# camp can see. It only ever deletes inside shots/copied/; anything else in shots/ is yours. (Copy, not a Docker mount: macOS won't let Docker read Dropbox/iCloud/Google Drive folders.)
+# Plain ls and cp, so it works on macOS (bash 3.2) and Linux alike.
+#
+#   bin/camp-shots ask   ENV                 ask the owner, save the answer
+#   bin/camp-shots set   ENV PATH            save a folder (or "none"); clears the old copies
+#   bin/camp-shots asked ENV                 exit 0 if a choice was ever saved
+#   bin/camp-shots sync  ENV DEST            copy the newest screenshots into DEST once
+#   bin/camp-shots watch ENV DEST PIDFILE    keep copying in the background (one copier at most)
+#   bin/camp-shots stop  PIDFILE             stop the background copier
+#   bin/camp-shots detect                    print the folder this computer saves screenshots to
+set -euo pipefail
+
+KEEP=10
+IMAGES='\.(png|jpe?g|gif|webp|heic)$'
+
+saved_value() { { grep -s "^CAMP_SHOTS_DIR=" "$1" || true; } | head -1 | cut -d= -f2- | tr -d '\r' | sed -e 's/^"//' -e 's/"$//'; }
+
+# Copies live next to .env, in the project: shots/copied/.
+copies_dir() { echo "$(cd "$(dirname "$1")" && pwd)/shots/copied"; }
+
+detect() {
+  local dir=""
+  if command -v defaults >/dev/null 2>&1; then
+    dir="$(defaults read com.apple.screencapture location 2>/dev/null || true)"
+    dir="${dir/#\~/$HOME}"
+  fi
+  if [ -z "$dir" ] || [ ! -d "$dir" ]; then
+    if [ -d "$HOME/Pictures/Screenshots" ]; then dir="$HOME/Pictures/Screenshots"; else dir="$HOME/Desktop"; fi
+  fi
+  echo "$dir"
+}
+
+# A typed or dragged-in path: trim spaces, drop surrounding quotes, unescape "\ ", drop a trailing /.
+clean_path() {
+  printf '%s' "$1" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' \
+    -e "s/^'\(.*\)'$/\1/" -e 's/^"\(.*\)"$/\1/' -e 's/\\\(.\)/\1/g' -e 's|\(.\)/$|\1|'
+}
+
+set_value() {
+  local env="$1" value="$2" line
+  if [ "$value" = "none" ]; then
+    line="CAMP_SHOTS_DIR=none"
+  else
+    value="${value/#\~/$HOME}"
+    if [ ! -d "$value" ]; then
+      echo "That folder doesn't exist: $value" >&2
+      return 1
+    fi
+    case "$value" in *'"'*|*'$'*|*'`'*)
+      echo "That folder's name has a \", \$ or \` in it, which .env can't hold. Pick or rename another." >&2
+      return 1 ;;
+    esac
+    value="$(cd "$value" && pwd)"
+    local project
+    project="$(cd "$(dirname "$env")" && pwd)"
+    case "$value/" in "$project/"*)
+      echo "That folder is inside your project. Pick the folder your screenshots are saved to." >&2
+      return 1 ;;
+    esac
+    line="CAMP_SHOTS_DIR=\"$value\""
+  fi
+  # A new choice: the old folder's copies go, so Claude never sees a folder you turned off.
+  rm -rf "$(copies_dir "$env")"
+  local tmp
+  tmp="$(mktemp)"
+  { grep -v "^CAMP_SHOTS_DIR=" "$env" || true; } > "$tmp"
+  echo "$line" >> "$tmp"
+  cat "$tmp" > "$env"
+  rm -f "$tmp"
+}
+
+ask() {
+  local env="$1" found choice folder
+  found="$(detect)"
+  cat <<MSG
+
+  Screenshots: Claude can look at screenshots you take, so you can show it what you see.
+  While the camp runs, your 10 newest screenshots from one folder are copied into shots/ in your
+  project (never committed). Claude sees only those copies, never the folder itself, and only looks
+  when you type /camp-shot. Which folder? (Dropbox, iCloud and Google Drive folders are fine.)
+
+    1) $found   (where your screenshots go now)
+    2) $HOME/Screenshots   (a new folder; your Mac will save new screenshots there)
+    3) another folder (type it, e.g. your Dropbox screenshots folder)
+    4) none (save screenshots into shots/ in your project instead)
+
+MSG
+  printf "  Choose 1-4: "
+  read -r choice || { echo; echo "  No answer: skipped. Run ./camp shots any time."; return 0; }
+  case "$choice" in
+    1) set_value "$env" "$found" || { echo "  Nothing saved. Run ./camp shots to try again."; return 0; } ;;
+    2)
+      mkdir -p "$HOME/Screenshots"
+      # Point macOS at it too, so new screenshots land there.
+      if command -v defaults >/dev/null 2>&1; then
+        defaults write com.apple.screencapture location "$HOME/Screenshots" || true
+      fi
+      set_value "$env" "$HOME/Screenshots" ;;
+    3)
+      printf "  Folder: "
+      read -r folder || return 0
+      set_value "$env" "$(clean_path "$folder")" || { echo "  Nothing saved. Run ./camp shots to try again."; return 0; } ;;
+    4) set_value "$env" none ;;
+    *) set_value "$env" none; echo "  No screenshots for now. Run ./camp shots any time."; return 0 ;;
+  esac
+  echo "  Saved. Claude reads it with /camp-shot. Change it any time: ./camp shots"
+}
+
+sync() {
+  local value dest="$2"
+  value="$(saved_value "$1")"
+  if [ -z "$value" ] || [ "$value" = "none" ]; then return 0; fi
+  if [ ! -d "$value" ]; then
+    echo "Your screenshots folder is gone ($value). To pick another: ./camp shots" >&2
+    return 0
+  fi
+  mkdir -p "$dest"
+  # `|| true`: head stops reading after the newest few (ls is cut short), and grep finds nothing
+  # in a folder with no images. Neither is a failure.
+  local newest
+  newest="$(ls -t "$value" | grep -iE "$IMAGES" | head -n "$KEEP" || true)"
+  printf '%s\n' "$newest" | while IFS= read -r f; do
+    [ -n "$f" ] || continue
+    if [ ! -e "$dest/$f" ] || [ "$value/$f" -nt "$dest/$f" ]; then cp -p "$value/$f" "$dest/" 2>/dev/null || true; fi
+  done
+  # Keep only the newest copies.
+  ls -t "$dest" | tail -n +$((KEEP + 1)) | while IFS= read -r f; do rm -f "$dest/$f"; done
+}
+
+# Is the process in PIDFILE really our copier? (After a restart the number may belong to anything.)
+running() {
+  local pid
+  pid="$(cat "$1" 2>/dev/null || true)"
+  [ -n "$pid" ] || return 1
+  if [ -r "/proc/$pid/cmdline" ]; then tr '\0' ' ' < "/proc/$pid/cmdline"; else ps -p "$pid" -o command= 2>/dev/null; fi |
+    grep -q "camp-shots loop"
+}
+
+watch() {
+  running "$3" && return 0
+  mkdir -p "$(dirname "$3")"
+  nohup "$0" loop "$1" "$2" "$3" >/dev/null 2>&1 </dev/null &
+}
+
+# The copier writes its own pidfile, and stops once the pidfile is gone or names another copier,
+# or (every ~30s) once the camp's container isn't running.
+loop() {
+  echo "$$" > "$3"
+  local n=0
+  while [ "$(cat "$3" 2>/dev/null)" = "$$" ]; do
+    sync "$1" "$2" 2>/dev/null || true
+    n=$((n + 1))
+    if [ $((n % 10)) -eq 0 ] && command -v docker >/dev/null 2>&1 && \
+       [ -z "$(cd "$(dirname "$1")" && docker compose ps -q app 2>/dev/null)" ]; then
+      rm -f "$3"; break
+    fi
+    sleep "${CAMP_SHOTS_INTERVAL:-3}"
+  done
+}
+
+stop() {
+  if running "$1"; then kill "$(cat "$1")" 2>/dev/null || true; fi
+  rm -f "$1"
+}
+
+case "${1:-}" in
+  ask)    ask "$2" ;;
+  set)    set_value "$2" "$3" ;;
+  asked)  [ -n "$(saved_value "$2")" ] ;;
+  sync)   sync "$2" "$3" ;;
+  watch)  watch "$2" "$3" "$4" ;;
+  loop)   loop "$2" "$3" "$4" ;;
+  stop)   stop "$2" ;;
+  detect) detect ;;
+  *)      sed -n "2,13p" "$0"; exit 1 ;;
+esac
