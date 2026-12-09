@@ -49,7 +49,8 @@ class CampStatus
       railway_check,
       deploy_env_check,
       honeybadger_check,
-      github_check
+      github_check,
+      private_repo_check
     ]
   end
 
@@ -155,8 +156,7 @@ class CampStatus
   # The template is only the master builder's (admin) to push to; an owner's copy needs its own repo.
   def github_check
     _, logged_in = run("gh auth status")
-    out, has_origin = run(%(gh repo view --json nameWithOwner,viewerPermission --jq '.nameWithOwner + " " + .viewerPermission'))
-    repo, permission = out.split
+    repo, permission, has_origin = origin_repo.values_at(:repo, :permission, :found)
     can_write =
       if !has_origin then false
       elsif repo == TEMPLATE_REPO then permission == "ADMIN"
@@ -167,5 +167,23 @@ class CampStatus
       elsif !can_write then "This copy points at a GitHub repo that isn't yours. Ask Claude to create your own repo and switch to it."
       end
     check(:deploy, "GitHub authenticated, can push", logged_in && can_write, hint: hint)
+  end
+
+  # New copies start public (a Mac with no GitHub login can only clone public repos).
+  # Going private is also the moment to ask: is a developer checking this before it meets the internet?
+  # The template itself is meant to be public.
+  def private_repo_check
+    repo, visibility, found = origin_repo.values_at(:repo, :visibility, :found)
+    ok = found && (repo == TEMPLATE_REPO || visibility == "PRIVATE")
+    check(:deploy, "GitHub repo is private", ok,
+          hint: "Anyone can read your code right now. Ask Claude to make it private, and have a developer check your deploy, backups and secrets before real users arrive.")
+  end
+
+  def origin_repo
+    @origin_repo ||= begin
+      out, found = run(%(gh repo view --json nameWithOwner,viewerPermission,visibility --jq '.nameWithOwner + " " + .viewerPermission + " " + .visibility'))
+      repo, permission, visibility = out.split
+      { repo: repo, permission: permission, visibility: visibility, found: found }
+    end
   end
 end

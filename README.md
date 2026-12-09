@@ -1,111 +1,138 @@
 # GSD Camp Foundation App
 
-[John Davison](https://x.com/jcdavison)'s Rails + Claude Code workflow in one folder.
+**The open source build kit from [GSD Camp](https://gsdcamp.ai).** A Rails + Claude Code workflow in one folder, built by [John Davison](https://x.com/jcdavison) from 15 years of shipping software: 20% Claude harness, 80% long-established engineering practice.
 
-> Agents are just well-structured background jobs that can do interpretive work with LLMs. Get the data model right first; the agents come easy.
+You tell Claude **what** you need. The kit tells Claude **how** to work. Your machine builds it.
 
-If you have Docker, you have the whole thing:
+![The 5 pillars: first-principles CLAUDE.md, input/output/time logs, /camp-skills, red-green-refactor, build order](docs/images/five-pillars.png)
+
+## Why
+
+> This is how I build, and how I coach founders to build. It's efficient and proven. You talk about what you need; Claude and I have already agreed on the architecture and the process. Used well, GSD Camp saves you hundreds of hours, months of time, and buckets of pain, tears and frustration.
+>
+> — John Davison
+
+Every piece of work starts in `scope.md` (what we intend) and ends in `product-output-logs.md` (what was built). The test: **could an AI rebuild your last 6 months from those two files alone?**
+
+## Get started
+
+These steps are for a Mac. You'll type commands into **Terminal** (press `⌘ Space`, type `Terminal`, press Enter). Paste each line, press Enter, and wait for it to finish before the next.
+
+**1. Install Docker Desktop.** Download it from [docker.com/products/docker-desktop](https://www.docker.com/products/docker-desktop/) (pick **Apple Silicon** if your Mac is from 2021 or later, otherwise **Intel**; not sure? Apple menu → **About This Mac** → **Chip**). Drag it to Applications and open it. You can skip signing in to Docker. Wait until the whale icon in your menu bar stops animating. Ruby, Rails, Postgres and Claude Code all live inside Docker; the only other thing your Mac needs is git (step 3).
+
+**2. Make your own copy of the [GSD Camp foundation kit](https://github.com/StartupLandia/gsd_camp_foundation_app) on GitHub.** Sign in to [github.com](https://github.com) (a free account is fine), open the kit, click **Use this template** → **Create a new repository**, name it well (it will be around a long time), leave it **Public** for now, and click **Create repository**. This is your app's home from now on.
+
+![On the kit's GitHub page, click Use this template, then Create a new repository](docs/images/use-this-template.png)
+
+Why public? Your Mac can't log in to GitHub yet, so it can only download public repos. Your keys live in `.env`, which is never committed. Once you're set up (step 6), make it private: on your repo's GitHub page, **Settings** → scroll to **Danger Zone** → **Change visibility** → **Private**.
+
+**3. Check that you have git**, the tool that downloads your repo. In Terminal:
 
 ```
-git clone <this repo> my-app
-cd my-app
+git --version
+```
+
+- It prints something like `git version 2.39.5 (Apple Git-154)`: you have it. On to step 4.
+- A window pops up saying *The "git" command requires the command line developer tools*: click **Install** (not "Get Xcode"; you don't need Xcode), then **Agree**. It downloads Apple's developer tools, which takes 5 to 20 minutes. When it says it's done, run `git --version` again and you'll see the version line.
+
+**4. Download your repo.** On your new repo's GitHub page, click the green **Code** button, stay on the **HTTPS** tab, and click the copy icon next to the address. It looks like `https://github.com/YOUR-GITHUB-NAME/YOUR-REPO.git`.
+
+In Terminal, run these three lines one at a time. On the middle one, type `git clone ` (with a space) and paste your address with `⌘ V`. On the last, use your repo's name.
+
+```
+cd ~
+git clone https://github.com/YOUR-GITHUB-NAME/YOUR-REPO.git
+cd YOUR-REPO
+```
+
+`cd ~` goes to your home folder (in Finder: **Go** → **Home**), so your project lives at `~/YOUR-REPO`. From now on, open Terminal and type `cd ~/YOUR-REPO` before any `./camp` command.
+
+**5. Enter the camp.**
+
+```
 ./camp
 ```
 
-The first run takes a few minutes (it builds the image and creates the database). After that it's seconds.
+The first run takes a few minutes (it builds everything and creates the database). After that it's seconds. When your prompt turns into a green `camp:/app$`, you're inside the camp: a small Linux computer running in Docker, with Ruby, Rails, Postgres, Claude Code, and the Railway and GitHub tools ready.
 
-Docker is the only thing you install. Ruby 4, Rails 8.1, Postgres 17, Claude Code, the Railway CLI and the GitHub CLI all live in the camp: a virtual computer inside Docker. Your prompt turns into a green `camp:/app$` when you are in it.
+**6. Start Claude.** Type `exit` to leave, then:
 
-## The commands
+```
+./camp claude
+```
+
+The first time, Claude asks you to log in (you need a Claude Pro or Max plan): open the link it prints and paste back the code. Then type `/camp-status` and Claude walks you through what's left to set up (your name, email keys, GitHub). When GitHub is connected, make your repo private (see step 2).
+
+New to the terminal? Read [`unix_foundations.md`](unix_foundations.md) first. Stuck at any step? Run `/camp-help` in Claude.
+
+## Everyday commands
+
+Run these in Terminal from your project folder.
 
 | | |
 |---|---|
-| `./camp enter` | enter the camp (plain `./camp` works too) |
-| `./camp leave` | leave the camp, back to your computer (same as `exit`) |
+| `./camp` | enter the camp |
 | `./camp claude` | enter the camp and open Claude Code |
 | `./camp server` | run the app at http://localhost:3000 |
 | `./camp test` | run the test suite |
 | `./camp reset` | wipe and rebuild the database (your code is untouched) |
 | `./camp down` | stop everything |
+| `exit` | leave the camp, back to your Mac |
 
-Is port 3000 already in use? Open `.env` and set `APP_PORT=3001`.
+## Working with Claude
 
-## Editing `.env`
-
-`./camp` creates `.env` from `seed/.env.seed` the first time you run it. Your project folder is shared between your computer and the camp, so you can edit `.env` two ways:
-
-- **On your computer:** open `.env` in any editor (BBEdit, TextEdit, VS Code) and save.
-- **In the camp:** run `nano .env`. Save with `Ctrl+O` then Enter, exit with `Ctrl+X`.
-
-Changes take effect when you re-enter: type `exit` to leave the camp, then run `./camp` again.
-
-Sign up with your own email at http://localhost:3000. The sign-in link arrives in your real inbox (Mailgun must be set up first: `./camp status`).
-
-## Why Claude runs in the container
-
-`./camp claude` runs Claude Code with permission prompts off. It can install, migrate and run anything it needs, and the only machine it can touch is the camp. The first time, it asks you to log in: open the link it prints and paste back the code.
-
-## The workflow
-
-Two files hold the work. You write the intent; Claude writes what it did.
-
-- **`scope.md`**: what we intend to build. Write it down right the first time.
-- **`product-output-logs.md`**: what Claude actually built, plus a present-tense "How This App Works."
-
-Four commands run the work, and `/camp-help` is there when you're stuck. Claude handles git (branches, commits, merges) and asks before committing:
+Inside Claude, five commands run the work. Claude handles git (branches, commits, merges) and asks before committing.
 
 ```
 /camp-start-work      agree what to build, write it into scope.md, pick a branch
 /camp-continue-work   back after a break: where we are, test status, next step
 /camp-review-work     a careful senior-developer review of the work in progress
 /camp-finish-work     update the logs, run the tests, then commit + merge (after your yes)
-/camp-help "..."      stuck: search past answers, or post a public question (after your yes)
+/camp-deploy          put the app live on Railway
+/camp-help "..."      stuck: search past answers, or post a question
 ```
 
-Forget something? `/camp-skills` prints a one-screen guide to all of it.
+Forget something? `/camp-skills` prints a one-screen guide.
 
-In between, Claude builds in layers (model → controller → view → background job → agent), tests first each time.
+The files that hold the work:
 
-The other files:
-
-- `CLAUDE.md`: **how** to build. Rails conventions, testing rules, and the "Avoid Until I Ask" list. Fill in Project Context and make that list yours.
+- `scope.md`: what we intend to build.
+- `product-output-logs.md`: what Claude built, plus a current "How This App Works."
+- `CLAUDE.md`: **how** to build. Fill in Project Context and make the "Avoid Until I Ask" list yours.
+- `work-journal.md`: real hours per session and how you worked.
 - `needed-tests-log.md`: tests you still owe.
-- `work-journal.md`: real hours per session (no estimates) and how you worked, especially the moments you steered Claude off a mistake (written by `/camp-finish-work`).
 
-The test of whether you're documenting enough: **could an AI rebuild your last 6 months from `scope.md` and `product-output-logs.md` alone?**
+## Community is your key
 
-## Mail
+- **[Attend a GSD Camp workshop](https://luma.com/startuplandia).** Build alongside other founders, with [@jcdavison](https://x.com/jcdavison) in the room.
+- **Get a developer on day 0.** A few hours from a professional at the start (deploy, backups, secrets) is the professional move. Book a [vibe coding risk check](https://calendly.com/startuplandia/vibe-coding-risk-check) with [@jcdavison](https://x.com/jcdavison) at [Startuplandia](https://startuplandia.io).
 
-- **Development:** real email through Mailgun, same as production. Put `MAILGUN_API_KEY`, `MAILGUN_DOMAIN` and `MAIL_FROM` in `.env`. On a Mailgun sandbox, your email must be an authorized recipient (see `api_accounts.md`).
-- **Tests:** mail is never sent; tests check `ActionMailer::Base.deliveries`.
-- **Production:** Mailgun.
+---
 
-## Deploy to Railway
+## Reference
 
-The `Dockerfile` (not `Dockerfile.dev`) is what Railway builds.
+### `.env` and your keys
 
-1. Sign up at railway.com, then log in from the camp: `./camp connect railway`. That's the only Railway step that's yours.
-2. In Claude, run `/camp-deploy`. Claude creates (or links) the project, adds the Postgres database and the app service, then sets up what's missing, by name only, never showing a value:
-   - `DATABASE_URL` pointing at your Postgres service
-   - its own production `SECRET_KEY_BASE`, generated unseen (not your dev one)
-   - `SOLID_QUEUE_IN_PUMA` = `1` (background jobs run inside the web process)
-   - a Railway domain on port **80**: the app's address until launch
-   - your keys from `.env`: `MAILGUN_API_KEY`, `MAILGUN_DOMAIN`, `MAIL_FROM`, `HONEYBADGER_API_KEY`
-3. It deploys this computer's `main` with `railway up` and waits until the site answers (the first boot takes a minute or two). The entrypoint creates the database and loads the Solid Queue/Cache/Cable tables on first boot. Production is never seeded: open your app and sign up with your email.
+`./camp` creates `.env` the first time. Your project folder is shared between your Mac and the camp, so edit `.env` in any editor on your Mac, or `nano .env` in the camp. Changes apply the next time you enter the camp. Port 3000 taken? Set `APP_PORT=3001` there.
 
-Claude only adds what's missing; anything already on Railway (like `APP_HOST` for a custom domain) is never changed. Custom domain and launch steps: `prerequisites.md`.
+### Mail
 
-## Observability
+Sign-in is by emailed link, sent through Mailgun in development and production (never in tests). Put `MAILGUN_API_KEY`, `MAILGUN_DOMAIN` and `MAIL_FROM` in `.env`. On a Mailgun sandbox your email must be an authorized recipient (see `api_accounts.md`).
 
-- **Ahoy** records one event per signed-in request, server-side. Ask it in SQL: who came back this week, which pages they use.
-- **Honeybadger** catches errors and slow requests in the server and the browser. Set `HONEYBADGER_API_KEY` in Railway (and in `.env` if you want dev errors reported).
-- **Honeybadger MCP:** Claude reads your production errors directly. In `./camp claude`, run `/mcp`, choose honeybadger, and log in once. Then "what broke in prod yesterday?" is a question you can ask. CLAUDE.md tells Claude to reproduce every prod error in a failing test before fixing it.
+### Deploy to Railway
 
-## Get a developer on day 0
+Sign up at railway.com, run `./camp connect railway`, then `/camp-deploy` in Claude. Claude creates the project and database, copies over missing settings by name (never showing a value), deploys, and waits until the site answers. Custom domain and launch steps: `prerequisites.md`.
 
-This foundation keeps infrastructure simple, but infrastructure and operations are real work. A few hours from a professional developer at the start (to check your deploy, backups and secrets) is the professional move. Book a [vibe coding risk check](https://calendly.com/startuplandia/vibe-coding-risk-check) with Startuplandia.
+### Observability
 
-## Using VS Code or Cursor?
+- **Ahoy** records one event per signed-in request, server-side. Ask it in SQL who came back this week.
+- **Honeybadger** catches errors and slow requests. Set `HONEYBADGER_API_KEY` in Railway. In Claude, `/mcp` → honeybadger lets Claude read production errors; it reproduces each one in a failing test before fixing it.
+
+### Why Claude runs in the container
+
+`./camp claude` runs with permission prompts off, so it can install, migrate and run what it needs. The only machine it can touch is the camp.
+
+### VS Code or Cursor
 
 "Reopen in Container" uses the same `compose.yml` (see `.devcontainer/`).
 

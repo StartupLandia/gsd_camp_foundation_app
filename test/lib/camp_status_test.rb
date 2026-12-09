@@ -15,7 +15,7 @@ class CampStatusTest < ActiveSupport::TestCase
   # Every command succeeds unless listed in `failing`.
   # Claude reports logged in unless `outputs` overrides it.
   def shell(failing: [], outputs: {})
-    outputs = { "claude auth status" => '{"loggedIn": true}', "gh repo view" => "pat-example/my-app WRITE" }.merge(outputs)
+    outputs = { "claude auth status" => '{"loggedIn": true}', "gh repo view" => "pat-example/my-app WRITE PRIVATE" }.merge(outputs)
     ->(cmd) {
       key = outputs.keys.find { |k| cmd.start_with?(k) }
       out = key ? outputs[key] : ""
@@ -132,6 +132,24 @@ class CampStatusTest < ActiveSupport::TestCase
   test "github: no origin at all fails" do
     s = status(shell: shell(failing: [ "gh repo view" ]))
     assert_not check(s, "GitHub authenticated, can push").ok?
+  end
+
+  test "github: a public app repo fails the private check, with a developer-in-the-loop nudge" do
+    s = status(shell: shell(outputs: { "gh repo view" => "pat-example/my-app WRITE PUBLIC" }))
+    c = check(s, "GitHub repo is private")
+    assert_not c.ok?
+    assert c.required
+    assert_match(/developer/i, c.hint)
+  end
+
+  test "github: the template itself is meant to be public and passes the private check" do
+    s = status(shell: shell(outputs: { "gh repo view" => "#{CampStatus::TEMPLATE_REPO} ADMIN PUBLIC" }))
+    assert check(s, "GitHub repo is private").ok?
+  end
+
+  test "github: no origin fails the private check" do
+    s = status(shell: shell(failing: [ "gh repo view" ]))
+    assert_not check(s, "GitHub repo is private").ok?
   end
 
   test "tools check fails when gems are missing" do
