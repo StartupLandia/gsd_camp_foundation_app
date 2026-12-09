@@ -16,7 +16,7 @@ Every piece of work starts in `scope.md` (what we intend) and ends in `product-o
 
 ## Get started
 
-These steps are for a Mac. You'll type commands into **Terminal** (press `⌘ Space`, type `Terminal`, press Enter). Paste each line, press Enter, and wait for it to finish before the next.
+These steps are for a Mac. You'll type commands into **Terminal** (press `⌘ Space`, type `Terminal`, press Enter; once you're set up, switch to iTerm2, see [Set up your screen](#set-up-your-screen)). Paste each line, press Enter, and wait for it to finish before the next.
 
 **1. Install Docker Desktop.** Download it from [docker.com/products/docker-desktop](https://www.docker.com/products/docker-desktop/) (pick **Apple Silicon** if your Mac is from 2021 or later, otherwise **Intel**; not sure? Apple menu → **About This Mac** → **Chip**). Drag it to Applications and open it. You can skip signing in to Docker. Wait until the whale icon in your menu bar stops animating. Ruby, Rails, Postgres and Claude Code all live inside Docker; the only other thing your Mac needs is git (step 3).
 
@@ -64,6 +64,13 @@ The first run takes a few minutes (it builds everything and creates the database
 The first time, Claude asks you to log in (you need a Claude Pro or Max plan): open the link it prints and paste back the code. Then type `/camp-status` and Claude walks you through what's left to set up (your name, email keys, GitHub). When GitHub is connected, make your repo private (see step 2).
 
 New to the terminal? Read [`unix_foundations.md`](unix_foundations.md) first. Stuck at any step? Run `/camp-help` in Claude.
+
+## Set up your screen
+
+Do this. Students skip it, and it's one of the biggest things slowing them down. Building means watching several things at once: Claude, the server, the app in your browser. Flipping between overlapping windows is slow, makes reading harder, and wears you out by mid-afternoon. Tile them instead.
+
+- **Tile your windows with [Raycast](https://www.raycast.com)** (free). Its Window Management commands snap any window to the left or right half, a third, or full screen. Give them hotkeys in Raycast Settings → Extensions → Window Management (for example `⌃⌥←` / `⌃⌥→` for left and right halves). The standard layout: browser on one side, terminal on the other.
+- **Split your terminal with [iTerm2](https://iterm2.com)** (free). `⌘ D` splits the window into two columns side by side; `⌘ ⇧ D` splits it top and bottom; `⌘ [` / `⌘ ]` moves between them. Run `./camp server` in one column and `./camp claude` in the other. Each new pane starts in your home folder, so `cd ~/YOUR-REPO` first.
 
 ## Everyday commands
 
@@ -113,7 +120,15 @@ The files that hold the work:
 
 ### `.env` and your keys
 
-`./camp` creates `.env` the first time. Your project folder is shared between your Mac and the camp, so edit `.env` in any editor on your Mac, or `nano .env` in the camp. Changes apply the next time you enter the camp. Port 3000 taken? Set `APP_PORT=3001` there.
+`./camp` creates `.env` the first time. Your project folder is shared between your Mac and the camp, so edit `.env` in any editor on your Mac, or `nano .env` in the camp. Port 3000 taken? Set `APP_PORT=3001` there.
+
+**After any change to `.env`, restart the camp.** It reads `.env` only when it starts. In Claude, type `/exit`, then `exit`, then:
+
+```
+./camp claude --continue
+```
+
+`--continue` reopens your last conversation, so you lose nothing. Restarting also closes any other camp windows; rerun `./camp` in those.
 
 ### Mail
 

@@ -24,7 +24,7 @@ Then, for each item that isn't ✅, in order (build first, then deploy):
 
 Rules:
 - **Never print, echo or repeat a value from `.env`.** Report names and outcomes only.
-- A change to `OWNER_NAME` / `OWNER_EMAIL` reaches git after they type `exit`, then `./camp`. Say so if they just set it.
+- Any change to `.env` (including `OWNER_NAME` / `OWNER_EMAIL`) reaches the camp only after a restart. Right after writing it, give the restart line from CLAUDE.md: `/exit`, `exit`, then `./camp claude --continue` (the conversation picks up where it left off).
 - Every command you give the human is a `./camp …` command: it works from their computer or inside the camp. Never tell them to run something "on your Mac" or "in the container".
 - **One action question per reply, and it's the last thing you write.** Work through ❌ items one at a time: ask about the first, then stop and wait. Nothing after the question, no "optional", no "also".
 - ⚪ items are recommended, not required. Mention them only once every ❌ is fixed, as their own question.

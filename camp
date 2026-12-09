@@ -4,6 +4,7 @@
 #   ./camp enter    start everything, enter the camp (same as plain ./camp)
 #   ./camp leave    leave the camp, back to your computer (same as exit, or ./camp exit)
 #   ./camp claude   start everything, enter the camp and open Claude Code
+#                   (./camp claude --continue picks up your last conversation)
 #   ./camp server   start everything, run the app (http://localhost:$APP_PORT)
 #   ./camp status   is this camp ready to build and deploy?
 #   ./camp test     run the test suite
@@ -27,7 +28,7 @@ if [ -f /.dockerenv ]; then
     status)  exec bin/camp-status ;;
     test)    exec bin/rails test ;;
     server)  exec bin/dev ;;
-    claude)  exec claude ;;
+    claude)  exec claude "${@:2}" ;;
     connect)
       case "${2:-}" in
         github)
@@ -115,7 +116,7 @@ camp_exec() { docker compose exec ${EXEC_ENV[@]+"${EXEC_ENV[@]}"} "$@"; }
 
 case "${1:-shell}" in
   shell|enter) up; banner; camp_exec -T app bin/camp-status --brief; echo; camp_exec app bash ;;
-  claude)  up; camp_exec app claude --dangerously-skip-permissions ;;
+  claude)  up; camp_exec app claude --dangerously-skip-permissions "${@:2}" ;;
   server)  up; echo "http://localhost:${APP_PORT}"; camp_exec app bin/dev ;;
   status)  up; camp_exec -T app bin/camp-status ;;
   test)    up; camp_exec -T app bin/rails test ;;
