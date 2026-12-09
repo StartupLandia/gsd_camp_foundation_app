@@ -63,6 +63,12 @@ The first run takes a few minutes (it builds everything and creates the database
 
 The first time, Claude asks you to log in (you need a Claude Pro or Max plan): open the link it prints and paste back the code. Then type `/camp-status` and Claude walks you through what's left to set up (your name, email keys, GitHub). When GitHub is connected, make your repo private (see step 2).
 
+**7. You're ready when** entering the camp shows **✅ Camp ready.** and every line above it is ✅ (Honeybadger is optional). That's every account, key and login working: you can build, test and deploy.
+
+![Inside the camp: every setup check green, then Camp ready](docs/images/camp-ready.png)
+
+Something still ❌? In Claude, run `/camp-status` and it works through each one with you.
+
 New to the terminal? Read [`unix_foundations.md`](unix_foundations.md) first. Stuck at any step? Run `/camp-help` in Claude.
 
 ## Set up your screen
