@@ -79,6 +79,8 @@
 ## Feature Area — The camp `[L1]`
 
 - [x] As a student, after `./camp` sets up or resets my database, background jobs, caching and live updates work right away, without starting the server first `[P0]`
+- [x] As an owner, whenever `.env` changes, Claude tells me to restart the camp (`/exit`, `exit`, `./camp claude --continue`), and my conversation picks up where it left off `[P0]`
+- [x] As an owner, `./camp claude --continue` (and any other Claude flag) passes through to Claude in the camp `[P1]`
 
 ## Feature Area — Screenshots `[L1]`
 
@@ -94,6 +96,7 @@
 - [x] As an owner who cloned the template, `/camp-status` knows `origin` is the template (`StartupLandia/gsd_camp_foundation_app`), not my repo, even if I was given write access to it, and offers to create my own `[P0]`
 - [x] As an owner, when Claude creates my repo it asks once: under my name or one of my GitHub organizations, private or public `[P1]`
 - [x] As the master builder, my copy (admin on the template) still pushes to the template `[P0]`
+- [x] As an owner, `/camp-status` flags my repo while it's public, asks whether a developer has looked at my app yet (vibe coding risk check), then offers to make it private; the template itself stays public `[P0]`
 
 ## Feature Area — License `[L1]`
 
@@ -105,6 +108,13 @@
 - [x] As an owner, I type `/camp-help <my question in any words>` and Claude first searches the template's public Q&A for an answer, so repeat questions get answered without waiting `[P1]`
 - [ ] As an owner, if there's no answer, Claude drafts a clear public question with the useful context (what I was doing, the error, `/camp-status` results) and nothing private (no `.env` values, names, emails or details of my app), shows it to me, and posts it to the template's GitHub Discussions (Q&A) only after my yes, with my existing GitHub login `[P1]`
 - [ ] As the master builder, every question lands as a public, answerable Q&A thread on `StartupLandia/gsd_camp_foundation_app`, so answers become breadcrumbs for the next owner and for LLMs, and I get GitHub's normal notifications (no new channel) `[P1]`
+
+## Feature Area — README and onboarding `[L1]`
+
+- [x] As a newcomer, the README opens with what GSD Camp is (gsdcamp.ai), the 5 pillars, and why in John's words, not a wall of reference `[P1]`
+- [x] As a beginner on a Mac, Get started takes me from nothing to Claude: Docker, **Use this template** (public for now), git via Apple's developer tools, clone, `./camp`, `./camp claude` `[P0]`
+- [x] As an owner, the README tells me to tile windows (Raycast) and split my terminal (iTerm2 `⌘ D`), so I can watch Claude, the server and the app at once `[P1]`
+- [x] As an owner, the README points me to the community: GSD Camp workshops and a day-0 developer risk check `[P1]`
 
 ## Feature Area — <Name> `[L1]`
 
@@ -120,3 +130,5 @@
 - 2026-12-07: ~~deploy from the GitHub repo; student creates the Railway project and services in the browser~~ → `railway up` from a clean `main` by default, and Claude creates the project and services. Found on the first live deploy: simpler for non-developers, no GitHub permissions on Railway.
 - 2026-12-07: ~~"student"~~ → **owner** (the person whose app it is) and **master builder** (maintains the template). Students exist only during the three-hour camp. Earlier stories keep their wording.
 - 2026-12-08: ~~mount the screenshot folder into the camp, read-only~~ → `./camp` copies the 10 newest into `shots/`. Found on the first try: macOS won't let Docker mount Dropbox/iCloud/Google Drive folders, and a failed mount stops the camp from starting.
+- 2026-12-09: ~~owner's repo private from the start~~ → **Use this template**, public at first, private once GitHub is connected in the camp. Found writing the beginner steps: a Mac with no GitHub login can only clone public repos.
+- 2026-12-09: ~~`./camp` should avoid restarting a camp someone is in~~ → it still restarts on a `.env` change; Claude and the README say restart and `--continue` instead. No refusal.

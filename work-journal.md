@@ -429,3 +429,28 @@
 
 **Quotable:** "i think you can't really build without the ability to send in screenshots"
 
+## 2026-12-09 — README for beginners; .env restarts
+
+**Time:** 16:07–16:57 (0h 50m) · running total 16h 58m + the 2026-12-04 session
+
+**Shipped (1 line):** a beginner-first README, a public-repo check in `/camp-status`, and `.env` restarts that keep the conversation.
+
+**Decisions & why:**
+- Template, public first: a Mac with no GitHub login can only clone public repos.
+- Restart, no refusal: warn and `--continue` beats blocking `./camp`.
+- Slides as images only where they earn it; a quote beat the dense one.
+
+**Method / reach-for:** headless Chrome screenshots of the talk deck; docs subagent for Chrome; test-first for the status check; tested arg passthrough on macOS bash 3.2.
+
+**Friction:** Claude stated ngrok and Chrome behaviour before verifying; a made-up example URL got opened as real; the live ngrok test was blocked by permissions.
+
+**Human steer:**
+- Private repo in step 2 → "how does that work without GitHub auth?" → averted a clone that fails for every beginner.
+- Chrome section claimed a limit → "do more research" → docs confirmed it; section pulled rather than shipped half-true.
+- ngrok "should work" → owner tried it, it didn't → pulled until proven.
+- Proposed `./camp` refusing restarts → "we don't want a refusal" → kept it simple.
+
+**Fast wins:** screenshot → README image in one step.
+
+**Quotable:** "i didn't run shit, i don't have ngrok installed in the container"
+

@@ -24,7 +24,7 @@ Queue, Cache and Cable. `bin/prepare-db` sets the database up the same way every
 `./camp enter` (or plain `./camp`) enters "the camp"; `./camp leave` (or `exit`, or `./camp exit`) returns. Inside, every `./camp` message says what to do next; an unknown command lists the real ones. The camp is (green `camp:/app$` prompt): the Docker dev environment where Claude
 Code runs (Opus, low effort). Every `./camp …` command works from your computer or inside the
 camp. `./camp status` (and `/camp-status` in Claude) reports ready-to-build and ready-to-deploy:
-❌ required (incl. GitHub: authenticated with write access to `origin`, where `origin` is the owner's own repo; the template `StartupLandia/gsd_camp_foundation_app` passes only for its admin, the master builder), ⚪ optional (Honeybadger);
+❌ required (incl. GitHub: authenticated with write access to `origin`, where `origin` is the owner's own repo; the template `StartupLandia/gsd_camp_foundation_app` passes only for its admin, the master builder; and the owner's repo private, where a public one gets a developer-in-the-loop talk before Claude offers to make it private), ⚪ optional (Honeybadger);
 every camp entry prints the checks as a table, one line each, plus a verdict line.
 `./camp connect github|railway` logs in without a browser in the camp. Claude, GitHub and
 Railway logins persist in Docker volumes. In the camp, git pushes over HTTPS with the `gh` login, even
@@ -32,7 +32,7 @@ for `git@github.com:` remotes (the camp has no SSH). Settings live in `.env`, st
 secret (identity, domains, ports) and secrets (API keys, `SECRET_KEY_BASE`: protect, protect, protect);
 `OWNER_NAME` / `OWNER_EMAIL` stamp git commits, and Claude offers to fill them from GitHub.
 `SECRET_KEY_BASE` is generated into `.env` by `./camp` when blank, unseen; a blank value never
-crashes dev. Every other `.env` value is a secret the owner types; Claude never prints them.
+crashes dev. Every other `.env` value is a secret the owner types; Claude never prints them. The camp reads `.env` only when it starts: after any change Claude says restart (`/exit`, `exit`, `./camp claude --continue`, which reopens the conversation); a restart also closes other camp windows. `./camp claude` passes any Claude flags through.
 
 Work runs through four Claude commands `/camp-start-work` (agree it, write it into `scope.md`,
 pick a branch), `/camp-continue-work`, `/camp-review-work` (senior-level subagent review) and
@@ -51,6 +51,8 @@ copied by name, never shown), deploys clean `main` with `railway up` (a push to 
 The owner's only Railway step is signing up. It never overwrites anything Railway already has, so a custom domain
 (`APP_HOST`) is safe. `prerequisites.md` lists what each stage needs: build, deploy (pre-launch,
 Railway address) and launch (Cloudflare domain, `APP_HOST`, Mailgun off sandbox).
+
+The README is the front door: what GSD Camp is (gsdcamp.ai), the 5 pillars, a Mac beginner's Get started (Docker → **Use this template**, public at first → git → clone → `./camp` → `./camp claude`), screen setup (Raycast tiling, iTerm2 split panes), the work commands, community (workshops, day-0 developer risk check), then reference.
 
 `/camp-shot` shows Claude the owner's newest screenshots (`/camp-shot 2`, `/camp-shot why is this gray?`).
 `./camp` asks once (with consent; change it with `./camp shots`) which folder screenshots save to
@@ -480,3 +482,24 @@ Rebased onto GitHub `main` (10 commits from another session) before pushing.
 | Copier checks its PID is really a copier; stops when the container is gone | | 🐛 | | | |
 
 `✅ 73 runs, 208 assertions, 0 failures, 0 errors, 0 skips ✅`
+
+### 2026-12-09 — README for beginners; .env restarts keep the conversation
+
+**Asked:** the README was busy. Open with GSD Camp, the 5 pillars and a "why" in John's words; real first steps for a beginner (template, git on a Mac); screen setup; community links. Then: getting kicked out of the camp after `.env` changes.
+
+**Done:** README rewritten around a 6-step Mac Get started; template-first, public until GitHub is connected, so the clone works with no login; `/camp-status` flags a public repo with a developer-in-the-loop nudge, then offers to make it private (test-first). ngrok and Claude in Chrome drafted into `prerequisites.md`, then pulled: Chrome can't reach a container (native messaging), ngrok not yet working; both in `candidate-scope.md`. Every `.env` change now ends with Claude's restart line, and `./camp claude --continue` passes through.
+
+**Approx. tokens:** ~200k
+
+#### Changes
+
+| Description | 🔧 | 🐛 | ⚡ | 🔒 | ❌ |
+|---|:---:|:---:|:---:|:---:|:---:|
+| README opens with gsdcamp.ai, the 5 pillars slide and a quote; reference moved below | 🔧 | | ⚡ | | |
+| Beginner Get started: Docker, Use this template (public first), Apple developer tools for git, clone, camp | 🔧 | | | | |
+| README: Set up your screen (Raycast, iTerm2 split) and Community is your key | 🔧 | | | | |
+| `/camp-status`: public repo is ❌, developer-in-the-loop talk, then make it private | 🔧 | | | 🔒 | |
+| Claude gives a restart line after every `.env` change; `./camp claude --continue` works | 🔧 | 🐛 | | | |
+| ngrok and Claude in Chrome pulled from `prerequisites.md` to candidates | | | | | ❌ |
+
+`✅ 76 runs, 214 assertions, 0 failures, 0 errors, 0 skips ✅`
