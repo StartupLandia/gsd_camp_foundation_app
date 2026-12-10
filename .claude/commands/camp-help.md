@@ -14,7 +14,9 @@ Typing `/camp-help <anything>` is the human asking for help. If they typed nothi
    - **What I was doing:** the command or step.
    - **What happened:** the error, copied exactly (trimmed to the relevant lines).
    - **What I tried:** including anything Claude tried in step 1.
-   - **Setup:** `bin/camp-status` lines that aren't ✅, and `git log -1 --format=%h upstream/main 2>/dev/null || git log -1 --format=%h` (which template version they're on).
+   - **Setup:** `bin/camp-status` lines that aren't ✅, and which template version they started from. "Use this template" copies the kit as one fresh commit with no shared history, so look it up by date: the template's newest commit at the moment the copy was made.
+     `gh api "repos/StartupLandia/gsd_camp_foundation_app/commits?per_page=1&until=$(git log --max-parents=0 --format=%cI | tail -1)" --jq '.[0].sha[0:7]'`
+     Write it as `Template: <sha> (copied <date>)`. If the command fails, leave the line out.
    - End with: `Posted via /camp-help.`
 
 4. **Clean it. It's public.** Remove: any value from `.env` or Railway, names, emails, domains, customer data, and anything about what the owner's app does (feature names, models, business details). Template file names, commands and error text are fine. When in doubt, leave it out.
