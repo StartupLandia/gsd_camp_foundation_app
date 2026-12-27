@@ -18,6 +18,18 @@ class CampShotsTest < ActiveSupport::TestCase
     File.write(@env, "OWNER_NAME=Pat Example\nAPP_PORT=3000\n")
     @dest = File.join(@project, "shots", "copied")
     @pidfile = File.join(@project, "tmp", "shots.pid")
+    fake_defaults
+  end
+
+  # macOS's `defaults` ignores HOME and changes the real computer's settings. This stand-in comes first
+  # on the PATH: it writes down how it was called, and has no screenshot folder set.
+  def fake_defaults
+    bin = File.join(@root, "bin")
+    @defaults_log = File.join(@root, "defaults.log")
+    FileUtils.mkdir_p(bin)
+    File.write(File.join(bin, "defaults"), %(#!/bin/sh\necho "$@" >> "#{@defaults_log}"\n[ "$1" != read ]\n))
+    FileUtils.chmod(0o755, File.join(bin, "defaults"))
+    @script_env = { "HOME" => @home, "PATH" => "#{bin}:#{ENV["PATH"]}" }
   end
 
   teardown do
@@ -26,7 +38,7 @@ class CampShotsTest < ActiveSupport::TestCase
   end
 
   def shots(*args, stdin: "")
-    out, err, status = Open3.capture3({ "HOME" => @home }, SCRIPT, *args, stdin_data: stdin)
+    out, err, status = Open3.capture3(@script_env, SCRIPT, *args, stdin_data: stdin)
     [ out, err, status ]
   end
 
@@ -99,11 +111,12 @@ class CampShotsTest < ActiveSupport::TestCase
     end
   end
 
-  test "ask: the recommended choice creates ~/Screenshots and saves it" do
+  test "ask: the recommended choice creates ~/Screenshots, points the Mac at it and saves it" do
     _, err, status = shots("ask", @env, stdin: "2\n")
     assert status.success?, err
     assert Dir.exist?(File.join(@home, "Screenshots"))
     assert_equal %("#{@home}/Screenshots"), saved
+    assert_includes File.read(@defaults_log), "write com.apple.screencapture location #{@home}/Screenshots"
   end
 
   test "ask: none saves none" do
@@ -173,7 +186,7 @@ class CampShotsTest < ActiveSupport::TestCase
   test "watch copies new screenshots in the background until stopped, and never runs twice" do
     shots("set", @env, @src)
     pidfile = @pidfile
-    env = { "HOME" => @home, "CAMP_SHOTS_INTERVAL" => "0.2" }
+    env = @script_env.merge("CAMP_SHOTS_INTERVAL" => "0.2")
     Open3.capture3(env, SCRIPT, "watch", @env, @dest, pidfile)
     assert(20.times.any? { sleep 0.1; File.exist?(pidfile) })
     pid = File.read(pidfile).to_i
@@ -260,7 +273,7 @@ class CampShotsTest < ActiveSupport::TestCase
     FileUtils.mkdir_p(File.dirname(@pidfile))
     File.write(@pidfile, other.to_s)
     shots("set", @env, @src)
-    Open3.capture3({ "HOME" => @home, "CAMP_SHOTS_INTERVAL" => "0.2" }, SCRIPT, "watch", @env, @dest, @pidfile)
+    Open3.capture3(@script_env.merge("CAMP_SHOTS_INTERVAL" => "0.2"), SCRIPT, "watch", @env, @dest, @pidfile)
     sleep 0.3
     assert_not_equal other, File.read(@pidfile).to_i
     shots("stop", @pidfile)
